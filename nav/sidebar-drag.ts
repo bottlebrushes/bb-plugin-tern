@@ -79,21 +79,20 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
         if (event.clientX - startX < OPEN_AFTER) return;
         stop();
         toggleSidebar();
-        // Hand the rest of the drag to bb's own resize handle once the sidebar is open again.
-        // bb resizes by (pointer x − press x) from the saved width, so pressing "at" the saved
-        // width makes the sidebar edge follow the pointer.
+        // Hand the rest of the drag to bb's own resize handle once the sidebar has finished opening.
+        // bb resizes by (pointer x − press x) from its saved width, so pressing at the sidebar's
+        // settled right edge makes that edge follow the pointer.
         let frames = 0;
-        let settled = false;
+        let lastRight = -1;
         const handOff = () => {
           const handle = document.querySelector(HANDLE);
-          // Wait for the expanded state to commit, then one more frame for bb's handlers to rebind.
-          if ((!settled || isCollapsed() || handle === null) && ++frames < 40) {
-            settled = !isCollapsed() && handle !== null;
+          const right = document.querySelector('[data-sidebar="sidebar"]')?.getBoundingClientRect().right ?? 0;
+          const settled = !isCollapsed() && handle !== null && right > 0 && right === lastRight;
+          lastRight = right;
+          if (!settled && ++frames < 60) {
             requestAnimationFrame(handOff);
             return;
           }
-          const gap = document.querySelector<HTMLElement>('[data-sidebar="gap"]');
-          const saved = gap ? Number.parseFloat(getComputedStyle(gap).getPropertyValue("--sidebar-width")) : Number.NaN;
           handle?.dispatchEvent(
             new PointerEvent("pointerdown", {
               bubbles: true,
@@ -102,7 +101,7 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
               buttons: 1,
               isPrimary: true,
               pointerType: "mouse",
-              clientX: Number.isFinite(saved) ? saved : event.clientX,
+              clientX: right,
               clientY: event.clientY,
             }),
           );
