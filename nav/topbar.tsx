@@ -80,6 +80,8 @@ interface TitleBarAnchor {
 }
 
 const GAP = 4;
+/** Title-bar buttons match bb's own chrome controls there (back, forward, sidebar toggle). */
+const TITLE_BAR_BUTTON = 26;
 
 /**
  * In bb's framed desktop layout the sidebar toggle sits in the window title bar
@@ -144,17 +146,19 @@ export function TopBar({ width, controlSize }: ExperimentalSidebarHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const anchor = useTitleBarAnchor();
   const room = anchor ? anchor.width : width;
-  const buttonSize = anchor ? anchor.size : controlSize;
-  // New thread and Search first, then the user's other visible destinations in their saved order.
-  const ordered = [
-    ...[NEW_THREAD, SEARCH].map((id) => items.find((item) => item.id === id)).filter((item) => item !== undefined),
-    ...items.filter((item) => item.id !== NEW_THREAD && item.id !== SEARCH && item.isVisible),
-  ];
-  const slots = Math.max(1, Math.floor(room / buttonSize) - 1); // keep one slot for the overflow button
-  const shown = ordered.slice(0, slots);
+  const buttonSize = anchor ? Math.min(anchor.size, TITLE_BAR_BUTTON) : controlSize;
+  // New thread, Search and More always show; the user's other visible destinations join while they fit.
+  const fixed = [NEW_THREAD, SEARCH].map((id) => items.find((item) => item.id === id)).filter((item) => item !== undefined);
+  const extra = Math.max(0, Math.floor(room / buttonSize) - fixed.length - 1);
+  const shown = [...fixed, ...items.filter((item) => !fixed.includes(item) && item.isVisible).slice(0, extra)];
   const overflow = items.filter((item) => !shown.includes(item));
   const floating: CSSProperties | undefined = anchor
-    ? { left: anchor.left, top: anchor.top, height: anchor.size, maxWidth: anchor.width, ["--tern-btn" as string]: `${anchor.size}px` }
+    ? {
+        left: anchor.left,
+        top: anchor.top + (anchor.size - buttonSize) / 2,
+        height: buttonSize,
+        ["--tern-btn" as string]: `${buttonSize}px`,
+      }
     : undefined;
   const toolbar = (
     <div className={anchor ? "tern-topbar tern-titlebar" : "tern-topbar"} style={floating} role="toolbar" aria-label="Navigation">
@@ -166,7 +170,7 @@ export function TopBar({ width, controlSize }: ExperimentalSidebarHeaderProps) {
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" className="tern-topbar-btn" aria-label="More destinations">
-                <Icon name="Ellipsis" aria-hidden />
+                <Icon name="MoreHorizontal" aria-hidden />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

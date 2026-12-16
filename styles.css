@@ -135,7 +135,7 @@ html.dark,
 .tern-titlebar {
   position: fixed;
   z-index: 40;
-  overflow: hidden;
+  gap: 0;
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
