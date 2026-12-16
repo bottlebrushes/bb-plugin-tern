@@ -131,16 +131,20 @@ html.dark,
   color: var(--muted-foreground);
 }
 
-/* In the window title bar, right of bb's sidebar toggle (framed desktop layout). */
+/* Desktop: fixed over the start of the leftmost pane header (nav/topbar.tsx), left of the title. */
 .tern-titlebar {
   position: fixed;
   z-index: 40;
-  gap: 0;
+  gap: 2px;
   -webkit-app-region: no-drag;
   app-region: no-drag;
 }
 
-/* The sidebar's own header row is empty once the toolbar moved to the title bar. */
+html[data-tern-titlebar] [data-tern-nav-host] > :first-child {
+  margin-left: var(--tern-nav-w);
+}
+
+/* The sidebar's own header row is empty once the toolbar moved to the pane header. */
 html[data-tern-titlebar] [data-framed] [data-testid="app-sidebar-top-reserve-row"] {
   display: none;
 }
