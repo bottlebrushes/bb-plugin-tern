@@ -166,6 +166,16 @@ html[data-tern-titlebar] [data-framed] [data-testid="app-sidebar-top-reserve-row
   background: var(--tern-accent);
 }
 
+/* Queue card: the clock icon and schedule speak for themselves; keep "Queue" for screen readers only. */
+header[data-queued-messages-mode] > [aria-expanded] > span.font-normal:first-child {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* ------------------------------------------------------------------ blocks */
 
 .tern-blocks {
