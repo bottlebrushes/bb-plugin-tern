@@ -104,15 +104,16 @@ html.dark,
   }
 
   /* Over the page, these give Tern's panel: (246 246 246 / 248) light,
-     (4 5 8 / 216) dark. The dark fill is (4.4 7.04 12.8), not the solved
+     (4 5 8 / 216) dark. The dark fill is (4 7 12), not the solved
      (5.63 7.04 11.26): Chromium's color conversion shifts red up and blue down
-     a level; these sit mid-range of the values that land on Tern's pixels. */
+     a level, and these land on Tern's pixels. Whole numbers on purpose: the
+     plugin build writes colors as 8-bit hex, so fractions would be rounded. */
   html[data-tern-glass] main[data-sidebar="inset"]::before {
-    background-color: rgb(247.4 247.4 247.4 / calc(30 / 37)) !important;
+    background-color: rgb(247 247 247 / calc(30 / 37)) !important;
   }
 
   html[data-tern-glass].dark main[data-sidebar="inset"]::before {
-    background-color: rgb(4.4 7.04 12.8 / calc(59 / 98)) !important;
+    background-color: rgb(4 7 12 / calc(59 / 98)) !important;
   }
 
   /* The sidebar's own surfaces go clear. --sidebar itself stays solid: bb also
