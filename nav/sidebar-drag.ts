@@ -29,14 +29,14 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
   // ---- drag the handle closed
   let closing = false;
   window.addEventListener(
-    "mousedown",
+    "pointerdown",
     (event) => {
       closing = event.button === 0 && wide.matches && event.target instanceof Element && event.target.closest(HANDLE) !== null;
     },
     { capture: true, signal },
   );
   window.addEventListener(
-    "mousemove",
+    "pointermove",
     (event) => {
       if (!closing) return;
       if (event.clientX < CLOSE_AT) root.dataset.ternSidebarClosing = "1";
@@ -45,7 +45,7 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
     { capture: true, signal },
   );
   window.addEventListener(
-    "mouseup",
+    "pointerup",
     (event) => {
       if (!closing) return;
       closing = false;
@@ -70,28 +70,28 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
   wide.addEventListener("change", syncEdge, { signal });
 
   edge.addEventListener(
-    "mousedown",
+    "pointerdown",
     (down) => {
       if (down.button !== 0) return;
       down.preventDefault();
       const startX = down.clientX;
-      const move = (event: MouseEvent) => {
+      const move = (event: PointerEvent) => {
         if (event.clientX - startX < OPEN_AFTER) return;
         stop();
         toggleSidebar();
         // Hand the rest of the drag to bb's own resize handle once it is back.
         requestAnimationFrame(() =>
           document.querySelector(HANDLE)?.dispatchEvent(
-            new MouseEvent("mousedown", { bubbles: true, cancelable: true, button: 0, clientX: event.clientX, clientY: event.clientY }),
+            new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, buttons: 1, isPrimary: true, pointerType: "mouse", clientX: event.clientX, clientY: event.clientY }),
           ),
         );
       };
       const stop = () => {
-        window.removeEventListener("mousemove", move);
-        window.removeEventListener("mouseup", stop);
+        window.removeEventListener("pointermove", move);
+        window.removeEventListener("pointerup", stop);
       };
-      window.addEventListener("mousemove", move);
-      window.addEventListener("mouseup", stop);
+      window.addEventListener("pointermove", move);
+      window.addEventListener("pointerup", stop);
     },
     { signal },
   );
