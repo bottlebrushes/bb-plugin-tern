@@ -79,12 +79,25 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
         if (event.clientX - startX < OPEN_AFTER) return;
         stop();
         toggleSidebar();
-        // Hand the rest of the drag to bb's own resize handle once it is back.
-        requestAnimationFrame(() =>
+        // Hand the rest of the drag to bb's own resize handle once it is back. bb resizes by
+        // (pointer x − press x) from the saved width, so pressing "at" the saved width makes the
+        // sidebar edge follow the pointer.
+        requestAnimationFrame(() => {
+          const gap = document.querySelector<HTMLElement>('[data-sidebar="gap"]');
+          const saved = gap ? Number.parseFloat(getComputedStyle(gap).getPropertyValue("--sidebar-width")) : Number.NaN;
           document.querySelector(HANDLE)?.dispatchEvent(
-            new PointerEvent("pointerdown", { bubbles: true, cancelable: true, button: 0, buttons: 1, isPrimary: true, pointerType: "mouse", clientX: event.clientX, clientY: event.clientY }),
-          ),
-        );
+            new PointerEvent("pointerdown", {
+              bubbles: true,
+              cancelable: true,
+              button: 0,
+              buttons: 1,
+              isPrimary: true,
+              pointerType: "mouse",
+              clientX: Number.isFinite(saved) ? saved : event.clientX,
+              clientY: event.clientY,
+            }),
+          );
+        });
       };
       const stop = () => {
         window.removeEventListener("pointermove", move);
