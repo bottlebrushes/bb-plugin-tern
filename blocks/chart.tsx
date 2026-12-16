@@ -154,7 +154,7 @@ function truncate(text: string, px: number): string {
   return text.length > max ? `${text.slice(0, Math.max(1, max - 1))}…` : text;
 }
 
-function Legend({ names, y }: { names: string[]; y: number }) {
+function Legend({ names, y, colors }: { names: string[]; y: number; colors?: string[] }) {
   let x = PAD;
   return (
     <g>
@@ -163,7 +163,7 @@ function Legend({ names, y }: { names: string[]; y: number }) {
         x += 18 + name.length * 7 + 16;
         return (
           <g key={name} transform={`translate(${at},${y})`}>
-            <rect width={10} height={10} y={-9} rx={2} fill={color(i)} />
+            <rect width={10} height={10} y={-9} rx={2} fill={colors?.[i] ?? color(i)} />
             <text x={16} fontSize={SMALL} fill="var(--tern-fig-muted)">
               {name}
             </text>
@@ -229,7 +229,7 @@ function Change({ plan }: { plan: Extract<Plan, { kind: "change" }> }): ReactEle
   const height = rowH * plan.labels.length + PAD * 2 + 22;
   return (
     <svg viewBox={`0 0 ${W} ${height}`} role="img" aria-label={`Change chart of ${plan.series}`}>
-      <Legend names={["before", "after"]} y={PAD + 8} />
+      <Legend names={["before", "after: up", "after: down"]} colors={["var(--tern-fig-muted)", "var(--tern-c1)", "var(--tern-c2)"]} y={PAD + 8} />
       {plan.labels.map((label, r) => {
         const a = plan.before[r];
         const b = plan.after[r];
