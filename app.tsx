@@ -5,13 +5,15 @@
 //   block styles, and the glass surfaces used when the Mac window is see-through.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
+import { mountSidebarDrag } from "./nav/sidebar-drag";
 import { EmptyNavigation, TopBar } from "./nav/topbar";
 import "./styles.css";
 
 export default definePluginApp((app) => {
   // app.css is retained for the lifetime of a content script, which is what makes
-  // the glass and figure-palette rules apply across the whole app shell.
-  app.contentScripts.register({ id: "shell", mount: () => undefined });
+  // the glass and figure-palette rules apply across the whole app shell. The script
+  // also replaces bb's sidebar toggle with drag-to-close / drag-to-open.
+  app.contentScripts.register({ id: "shell", mount: ({ signal }) => mountSidebarDrag(signal) });
 
   app.slots.experimental_sidebarNavigation({
     id: "topbar",

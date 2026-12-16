@@ -140,6 +140,34 @@ html.dark,
   app-region: no-drag;
 }
 
+/* Sidebar drag (nav/sidebar-drag.ts): no toggle button on wide layouts; drag the edge instead. */
+@media (min-width: 768px) {
+  html[data-tern-sidebar-drag] [data-sidebar="trigger"] {
+    display: none;
+  }
+}
+
+html[data-tern-sidebar-closing] [data-sidebar="panel"] {
+  opacity: 0.45;
+  transition: opacity 0.12s;
+}
+
+.tern-sidebar-edge {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 8px;
+  z-index: 45;
+  cursor: col-resize;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+.tern-sidebar-edge[hidden] {
+  display: none;
+}
+
 /* The sidebar's own header row is empty once the toolbar moved to the title bar. */
 html[data-tern-titlebar] [data-framed] [data-testid="app-sidebar-top-reserve-row"] {
   display: none;

@@ -98,13 +98,16 @@ function useTitleBarAnchor(): TitleBarAnchor | null {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(() => {
         const shell = document.querySelector<HTMLElement>("[data-app-shell]");
-        const toggle = document.querySelector<HTMLElement>('[data-sidebar="trigger"]');
         const sidebar = document.querySelector<HTMLElement>('[data-sidebar="sidebar"]');
-        if (shell === null || !shell.hasAttribute("data-framed") || toggle === null || sidebar === null) {
+        const collapsed = document.querySelector('[data-collapsible][data-state][data-side="left"]')?.getAttribute("data-state") === "collapsed";
+        // The sidebar toggle when shown; Go forward when sidebar-drag.ts hides the toggle.
+        const toggle = document.querySelector<HTMLElement>('[data-sidebar="trigger"]');
+        const after = toggle && toggle.offsetParent !== null ? toggle : document.querySelector<HTMLElement>('button[aria-label="Go forward"]');
+        if (shell === null || !shell.hasAttribute("data-framed") || after === null || sidebar === null || collapsed) {
           setAnchor(null);
           return;
         }
-        const t = toggle.getBoundingClientRect();
+        const t = after.getBoundingClientRect();
         const s = sidebar.getBoundingClientRect();
         const next = { left: t.right + GAP, top: t.top, size: t.height, width: Math.max(0, s.right - t.right - GAP * 2) };
         setAnchor((prev) =>
