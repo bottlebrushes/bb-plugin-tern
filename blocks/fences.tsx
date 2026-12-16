@@ -35,8 +35,16 @@ function themedSvg(code: string): { src: string; width: number | null } | null {
   let svg = code.slice(start, end + 6).replace(/var\(\s*--([\w-]+)\s*(?:,\s*([^)]*))?\)/g, (match, name: string, fallback?: string) =>
     colors.get(name) || fallback?.trim() || match,
   );
-  svg = svg.replace(/<svg\b/i, `<svg color="${colors.get("fg")}" font-family="Geist, -apple-system, system-ui, sans-serif"`);
-  if (!/\sxmlns=/.test(svg.slice(0, svg.indexOf(">")))) svg = svg.replace(/<svg\b/i, '<svg xmlns="http://www.w3.org/2000/svg"');
+  // Root defaults, added only where the author didn't set them (a duplicate attribute is invalid XML).
+  const rootTag = svg.slice(0, svg.indexOf(">"));
+  const defaults: [string, string][] = [
+    ["xmlns", "http://www.w3.org/2000/svg"],
+    ["color", colors.get("fg") ?? "currentColor"],
+    ["font-family", "Geist, -apple-system, system-ui, sans-serif"],
+  ];
+  for (const [name, value] of defaults) {
+    if (!new RegExp(`\\s${name}\\s*=`).test(rootTag)) svg = svg.replace(/<svg\b/i, `<svg ${name}="${value}"`);
+  }
   const viewBox = /viewBox\s*=\s*["']\s*[-\d.]+[\s,]+[-\d.]+[\s,]+([\d.]+)/i.exec(svg);
   const width = /<svg[^>]*\swidth\s*=\s*["']?([\d.]+)(px)?["'\s>]/i.exec(svg);
   return {
@@ -67,16 +75,14 @@ export function ChartFence({ code, status, message }: ExperimentalCodeFenceRende
   const body = title === null ? code : code.slice(code.indexOf("\n") + 1);
   const table = useMemo(() => (status === "streaming" ? null : parseTable(body)), [body, status]);
   return (
-    <WideBlock fit="fill">
-      <figure className="tern-chart">
-        {title ? <figcaption className="tern-block-title">{title}</figcaption> : null}
-        <Markdown content={body} experimental_message={message} className="tern-md" />
-        {table ? (
-          <div className="tern-chart-plot">
-            <Chart table={table} />
-          </div>
-        ) : null}
-      </figure>
-    </WideBlock>
+    <figure className="tern-chart">
+      {title ? <figcaption className="tern-block-title">{title}</figcaption> : null}
+      <Markdown content={body} experimental_message={message} className="tern-md" />
+      {table ? (
+        <div className="tern-chart-plot">
+          <Chart table={table} />
+        </div>
+      ) : null}
+    </figure>
   );
 }
