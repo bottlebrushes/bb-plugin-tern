@@ -19,6 +19,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Icon } from "@/components/ui/icon";
+import { Glyph } from "../blocks/glyphs";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 
 const NEW_THREAD = "__bb__/new-thread";
@@ -178,7 +179,7 @@ export function TopBar({ controlSize }: ExperimentalSidebarHeaderProps) {
           <TooltipTrigger asChild>
             <DropdownMenuTrigger asChild>
               <Button type="button" variant="ghost" size="icon" className="tern-topbar-btn" aria-label="More destinations">
-                <Icon name="MoreHorizontal" aria-hidden />
+                <Glyph name="grid" />
               </Button>
             </DropdownMenuTrigger>
           </TooltipTrigger>

@@ -4,7 +4,7 @@
 // the timeline.
 import { useState, type ReactElement, type ReactNode } from "react";
 import { Markdown, type PluginMessageDirectiveMessage } from "@get-bb/plugin-sdk/app";
-import { Icon } from "@/components/ui/icon";
+import { Glyph, type GlyphName } from "./glyphs";
 import { cn } from "@/lib/utils";
 import {
   parseList,
@@ -15,16 +15,16 @@ import {
   type TernNode,
 } from "./parse";
 
-const CALLOUT_ICON: Record<string, string> = {
-  note: "Info",
-  tip: "Lightbulb",
-  important: "MessageSquareWarning",
-  warning: "TriangleAlert",
-  caution: "OctagonAlert",
-  insight: "Sparkles",
+const CALLOUT_ICON: Record<string, GlyphName> = {
+  note: "info",
+  tip: "lightbulb",
+  important: "important",
+  warning: "warning",
+  caution: "caution",
+  insight: "sparkles",
 };
 
-const STEP_ICON = { done: "Check", failed: "X", pending: "Circle", plain: "Dot" } as const;
+const STEP_ICON = { done: "check", failed: "x", pending: "pending", plain: "dot" } as const satisfies Record<string, GlyphName>;
 
 interface Ctx {
   message: PluginMessageDirectiveMessage;
@@ -55,7 +55,7 @@ function Block({ node, ctx }: { node: BlockNode; ctx: Ctx }): ReactElement {
     case "callout":
       return (
         <div className="tern-callout" data-tone={node.tone ?? "accent"}>
-          <Icon name={CALLOUT_ICON[node.name] ?? "Info"} className="tern-co-ic" aria-hidden />
+          <Glyph name={CALLOUT_ICON[node.name] ?? "info"} className="tern-co-ic" />
           <div className="tern-co-body">
             <div className="tern-co-title">{node.title || node.label}</div>
             <TernNodes nodes={node.children} ctx={ctx} />
@@ -118,7 +118,7 @@ function Details({ node, ctx }: { node: BlockNode; ctx: Ctx }) {
   return (
     <div className={cn("tern-details", open && "open")}>
       <button type="button" className="tern-summary" aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Icon name="ChevronRight" className="tern-chev" aria-hidden />
+        <Glyph name="chevronRight" className="tern-chev" />
         {node.title || node.label}
       </button>
       {open ? (
@@ -211,7 +211,7 @@ function Steps({ node, ctx }: { node: BlockNode; ctx: Ctx }) {
           return (
             <li key={i} className="tern-step" data-status={step.status}>
               <span className="tern-step-glyph">
-                <Icon name={STEP_ICON[step.status]} aria-hidden />
+                <Glyph name={STEP_ICON[step.status]} />
               </span>
               <div className="tern-step-text">
                 <Md text={step.text} ctx={ctx} inline />
@@ -273,7 +273,7 @@ function TreeLevel({ items, depth, ctx }: { items: ListItem[]; depth: number; ct
         return (
           <div key={i} className="tern-tree-node" style={{ ["--d" as string]: depth }}>
             <div className={cn("tern-tree-row", folder && "dir")}>
-              <Icon name={folder ? "Folder" : "File"} className="tern-tree-ic" aria-hidden />
+              <Glyph name={folder ? "folder" : "file"} className="tern-tree-ic" />
               <span className="tern-tree-lbl">
                 <Md text={head ?? ""} ctx={ctx} inline />
               </span>
