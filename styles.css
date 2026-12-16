@@ -203,7 +203,17 @@ html.dark,
    moves down under the dock until it is gone: four stacked backdrop blurs
    (1, 3, 8, 24 px), each switching on a little lower, from 40px above the
    dock. Paint order is tree order, weakest first: footer::before, the dock's
-   ::before and ::after, footer::after. */
+   ::before and ::after, footer::after. Blur alone spreads a bright image's
+   light around rather than hiding it, so the strongest layer also carries a
+   veil in the panel's own color: whatever passes beneath fades into the
+   panel. On glass that is the panel as Tern's window shows it. */
+[data-scroll-footer] {
+  --tern-dock-veil: var(--background);
+}
+
+html[data-tern-glass].dark [data-scroll-footer] {
+  --tern-dock-veil: rgb(32 33 36);
+}
 [data-scroll-footer] > div.bg-background {
   background: transparent !important;
 
@@ -242,6 +252,7 @@ html.dark,
 }
 
 [data-scroll-footer]::after {
+  background: linear-gradient(to bottom, transparent, rgb(from var(--tern-dock-veil) r g b / 0.94) 56px);
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   mask-image: linear-gradient(to bottom, transparent 64px, #000 104px);

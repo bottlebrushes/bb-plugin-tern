@@ -3,7 +3,7 @@
 Tern's look and Tern-style rich replies for bb.
 
 - **Tern theme** — Settings → Appearance → Tern (`plugin:tern:tern`): Tern's near-black panels, blue accent, Geist type.
-- **Window glass (macOS)** — the host entry keeps `~/.config/bb-glass` and `~/Applications/bb Glass.app` current on connected Macs that have the bb desktop app. Open bb from **bb Glass** (or a Dock tile pointing at it) for the see-through window. bb only makes windows transparent on Linux, so the launcher starts bb with a one-shot localhost inspector, turns on macOS vibrancy, and closes the inspector.
+- **Window glass (macOS)** — the host entry keeps `~/.config/bb-glass` and `~/Applications/bb Glass.app` current on connected Macs that have the bb desktop app. Open bb from **bb Glass** (or a Dock tile pointing at it) for the see-through window. bb only makes windows transparent on Linux, so the launcher starts bb with a one-shot localhost inspector, loads `glass.cjs`, and closes the inspector. The glass is Tern's "Clear" material: the window server blurs what is behind the window (radius 56, via the small native module in `glass/native`, rebuilt with `glass/native/build.sh`), and the stylesheet paints Tern's own translucent page and panel fills over it, matched to Tern's window pixel for pixel.
 - **Title-bar navigation** — Settings → Appearance → Navigation → *Tern title bar*: New thread, Search and the other destinations as icons in the title bar; nothing above the thread list.
 - **Rich replies** — agents are told (thread instructions) to use, and bb renders:
   - ` ````tern ` fences holding omp's `:::` blocks: `note` `tip` `important` `warning` `caution` `insight`, `details`, `tabs`/`tab`, `columns`/`column`, `cards`/`card`, `steps`, `stats`, `tree`.

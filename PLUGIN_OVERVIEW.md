@@ -18,7 +18,7 @@ Agents use them only where they fit, and plain prose everywhere else. Turn the g
 
 ## See-through window on macOS
 
-Optional and off by default. Turn on "Install window glass on Macs" and the plugin writes a small launcher, bb Glass, to `~/Applications` on each connected Mac with the bb desktop app. Open bb from it and the sidebar and title bar show the desktop through a frosted window while the reading panel stays solid. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
+Optional and off by default. Turn on "Install window glass on Macs" and the plugin writes a small launcher, bb Glass, to `~/Applications` on each connected Mac with the bb desktop app. Open bb from it and the window turns to frosted glass like Tern's: the desktop shows blurred through the sidebar and title bar, and more faintly through the reading panel. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
 
 ## Requirements
 
