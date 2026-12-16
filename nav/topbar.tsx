@@ -1,7 +1,8 @@
 // Tern-style navigation: New thread, Search and the other destinations live as
-// icons in the title bar (the sidebar header row) instead of rows above the
-// thread list. Whatever doesn't fit goes in an overflow menu.
-import { useState } from "react";
+// icons in the window title bar, right of bb's sidebar toggle, instead of rows
+// above the thread list. Whatever doesn't fit goes in an overflow menu.
+import { useLayoutEffect, useState, type CSSProperties } from "react";
+import { createPortal } from "react-dom";
 import {
   experimental_SidebarNavigationIcon as SidebarNavigationIcon,
   experimental_useSidebarNavigation as useSidebarNavigation,
@@ -71,19 +72,92 @@ function OverflowRow({ item, close }: { item: ExperimentalSidebarNavigationItem;
   );
 }
 
+interface TitleBarAnchor {
+  left: number;
+  top: number;
+  size: number;
+  width: number;
+}
+
+const GAP = 4;
+
+/**
+ * In bb's framed desktop layout the sidebar toggle sits in the window title bar
+ * and the navigation header row is a separate row inside the sidebar. Track the
+ * room between the toggle and the sidebar's right edge so the toolbar can sit in
+ * the title bar instead. Null in unframed layouts (web, compact), where the
+ * header row already starts beside the toggle.
+ */
+function useTitleBarAnchor(): TitleBarAnchor | null {
+  const [anchor, setAnchor] = useState<TitleBarAnchor | null>(null);
+  useLayoutEffect(() => {
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const shell = document.querySelector<HTMLElement>("[data-app-shell]");
+        const toggle = document.querySelector<HTMLElement>('[data-sidebar="trigger"]');
+        const sidebar = document.querySelector<HTMLElement>('[data-sidebar="sidebar"]');
+        if (shell === null || !shell.hasAttribute("data-framed") || toggle === null || sidebar === null) {
+          setAnchor(null);
+          return;
+        }
+        const t = toggle.getBoundingClientRect();
+        const s = sidebar.getBoundingClientRect();
+        const next = { left: t.right + GAP, top: t.top, size: t.height, width: Math.max(0, s.right - t.right - GAP * 2) };
+        setAnchor((prev) =>
+          prev && prev.left === next.left && prev.top === next.top && prev.size === next.size && prev.width === next.width ? prev : next,
+        );
+      });
+    };
+    measure();
+    const resize = new ResizeObserver(measure);
+    resize.observe(document.documentElement);
+    const sidebar = document.querySelector('[data-sidebar="sidebar"]');
+    if (sidebar) resize.observe(sidebar);
+    // Fullscreen, sidebar collapse and frame changes move the toggle without resizing the page.
+    const mutations = new MutationObserver(measure);
+    mutations.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["data-framed", "data-state", "data-collapsible"] });
+    window.addEventListener("resize", measure);
+    document.addEventListener("transitionend", measure);
+    return () => {
+      cancelAnimationFrame(frame);
+      resize.disconnect();
+      mutations.disconnect();
+      window.removeEventListener("resize", measure);
+      document.removeEventListener("transitionend", measure);
+    };
+  }, []);
+  // While the toolbar lives in the title bar, styles.css hides the empty sidebar header row.
+  useLayoutEffect(() => {
+    if (anchor === null) return;
+    document.documentElement.dataset.ternTitlebar = "1";
+    return () => {
+      delete document.documentElement.dataset.ternTitlebar;
+    };
+  }, [anchor === null]);
+  return anchor;
+}
+
 export function TopBar({ width, controlSize }: ExperimentalSidebarHeaderProps) {
   const { items, actions } = useSidebarNavigation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const anchor = useTitleBarAnchor();
+  const room = anchor ? anchor.width : width;
+  const buttonSize = anchor ? anchor.size : controlSize;
   // New thread and Search first, then the user's other visible destinations in their saved order.
   const ordered = [
     ...[NEW_THREAD, SEARCH].map((id) => items.find((item) => item.id === id)).filter((item) => item !== undefined),
     ...items.filter((item) => item.id !== NEW_THREAD && item.id !== SEARCH && item.isVisible),
   ];
-  const slots = Math.max(1, Math.floor(width / controlSize) - 1); // keep one slot for the overflow button
+  const slots = Math.max(1, Math.floor(room / buttonSize) - 1); // keep one slot for the overflow button
   const shown = ordered.slice(0, slots);
   const overflow = items.filter((item) => !shown.includes(item));
-  return (
-    <div className="tern-topbar" role="toolbar" aria-label="Navigation">
+  const floating: CSSProperties | undefined = anchor
+    ? { left: anchor.left, top: anchor.top, height: anchor.size, maxWidth: anchor.width, ["--tern-btn" as string]: `${anchor.size}px` }
+    : undefined;
+  const toolbar = (
+    <div className={anchor ? "tern-topbar tern-titlebar" : "tern-topbar"} style={floating} role="toolbar" aria-label="Navigation">
       {shown.map((item) => (
         <TopBarButton key={item.id} item={item} />
       ))}
@@ -111,6 +185,8 @@ export function TopBar({ width, controlSize }: ExperimentalSidebarHeaderProps) {
       </DropdownMenu>
     </div>
   );
+  // The portal keeps this component's React context, so the navigation hooks keep working there.
+  return anchor ? createPortal(toolbar, document.body) : toolbar;
 }
 
 /** The list area above the thread list stays empty: everything lives in the title bar. */

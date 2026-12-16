@@ -125,10 +125,24 @@ html.dark,
 
 .tern-topbar-btn {
   position: relative;
-  width: var(--bb-sidebar-control-size);
-  height: var(--bb-sidebar-control-size);
+  width: var(--tern-btn, var(--bb-sidebar-control-size));
+  height: var(--tern-btn, var(--bb-sidebar-control-size));
   flex: none;
   color: var(--muted-foreground);
+}
+
+/* In the window title bar, right of bb's sidebar toggle (framed desktop layout). */
+.tern-titlebar {
+  position: fixed;
+  z-index: 40;
+  overflow: hidden;
+  -webkit-app-region: no-drag;
+  app-region: no-drag;
+}
+
+/* The sidebar's own header row is empty once the toolbar moved to the title bar. */
+html[data-tern-titlebar] [data-framed] [data-testid="app-sidebar-top-reserve-row"] {
+  display: none;
 }
 
 .tern-topbar-btn [data-icon-root],
