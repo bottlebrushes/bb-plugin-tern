@@ -1,7 +1,8 @@
 // Files the host entry writes to ~/.config/bb-glass on a Mac. They give the bb
-// desktop window macOS vibrancy (bb only makes windows transparent on Linux)
-// and mark the page with `data-tern-glass`, which app.css keys the glass
-// surfaces off. Kept as strings because the host bundle ships alone.
+// desktop window Tern's glass (bb only makes windows transparent on Linux) and
+// mark the page with `data-tern-glass`, which app.css keys the glass surfaces
+// off. Kept as strings because the host bundle ships alone; blur.node, the
+// native half, ships as base64 (glass/native/blur-node.ts).
 // No backticks or ${} below: these are plain JS sources.
 
 /** Required inside bb's Electron main process by inject.mjs. */
@@ -12,7 +13,11 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { app, BrowserWindow } = require('electron');
 
-const VIBRANCY = 'under-window';
+// Tern's "Clear" glass: no vibrancy material, the window server blurs what is
+// behind the window at this radius, and app.css paints Tern's translucent page
+// and panel over it. Matched to Tern pixel for pixel.
+const native = require(path.join(__dirname, 'blur.node'));
+const BLUR_RADIUS = 56;
 const MARK = "document.documentElement.dataset.ternGlass = '1'";
 const logPath = path.join(__dirname, 'glass.log');
 const log = (msg) => fs.appendFile(logPath, new Date().toISOString() + ' ' + msg + '\n', () => {});
@@ -30,7 +35,10 @@ function glassify(win) {
   if (state.windows.has(win)) return;
   state.windows.add(win);
   win.setBackgroundColor('#00000000');
-  win.setVibrancy(VIBRANCY, { animationDuration: 0 });
+  const handle = win.getNativeWindowHandle();
+  native.makeClear(handle);
+  const error = native.setBlur(handle, BLUR_RADIUS);
+  if (error !== 0) log('blur on window ' + win.id + ' failed: CGError ' + error);
   // bb repaints the window background from the page's theme-color; keep it clear.
   win.setBackgroundColor = () => {};
   win.webContents.on('dom-ready', () => markPage(win.webContents));

@@ -80,17 +80,36 @@ html.dark,
 }
 
 /* ------------------------------------------------------------ window glass */
-/* glass.cjs (native vibrancy) sets data-tern-glass on <html>. Chrome (sidebar,
-   title row) shows the window material; the main panel stays Tern's near-solid
-   panel. Below bb's md breakpoint the sidebar is an overlay sheet, so the
-   window keeps the opaque theme there. */
+/* glass.cjs sets data-tern-glass on <html> once the window is see-through and
+   blurs what is behind it (radius 56): Tern's "Clear" glass at 60%. The page
+   (title row, sidebar) and the main panel are Tern's own translucent fills,
+   read from Tern's renderer and checked against Tern's window byte for byte.
+   Below bb's md breakpoint the sidebar is an overlay sheet, so the window
+   keeps the opaque theme there. */
 
 @media (min-width: 768px) {
-  html[data-tern-glass],
   html[data-tern-glass] body,
   html[data-tern-glass] #root,
   html[data-tern-glass] [data-app-shell] {
     background: transparent !important;
+  }
+
+  html[data-tern-glass] {
+    background: rgb(248 248 248 / calc(218 / 255)) !important;
+  }
+
+  html[data-tern-glass].dark {
+    background: rgb(6.33 8 11 / calc(157 / 255)) !important;
+  }
+
+  /* Over the page, these give Tern's panel: (247 247 247 / 248) light,
+     (5 7 12 / 216) dark. */
+  html[data-tern-glass] main[data-sidebar="inset"]::before {
+    background-color: rgb(246.8 246.8 246.8 / calc(30 / 37)) !important;
+  }
+
+  html[data-tern-glass].dark main[data-sidebar="inset"]::before {
+    background-color: rgb(5.29 6.59 12.41 / calc(59 / 98)) !important;
   }
 
   /* The sidebar's own surfaces go clear. --sidebar itself stays solid: bb also
@@ -115,6 +134,96 @@ html.dark,
     -webkit-backdrop-filter: blur(24px) saturate(180%);
     backdrop-filter: blur(24px) saturate(180%);
   }
+}
+
+/* ------------------------------------------------------------- frame cards */
+/* bb Desktop draws the sidebar and the main panel as one card split down the
+   middle: the sidebar rounded on the left, the panel on the right, a hairline
+   between them up through the title bar. Tern has no sidebar card: the list
+   sits on the window itself, and the main panel is one card rounded on every
+   corner. */
+
+@media (min-width: 768px) {
+  [data-framed] [data-sidebar="collapsible-body"] {
+    border-color: transparent !important;
+    background: transparent !important;
+  }
+
+  /* Faded the list's last row into the (now absent) card's solid color. The
+     list's own mask already fades it. */
+  [data-framed] [data-sidebar] [data-overflow-fade] {
+    display: none;
+  }
+
+  [data-framed]:has([data-side="left"][data-state="expanded"]) main[data-sidebar="inset"] {
+    margin-left: var(--bb-frame-window-lip, 8px);
+  }
+
+  [data-framed] main[data-sidebar="inset"] {
+    mask-image: var(--bb-window-card-mask) !important;
+    clip-path: inset(0 round 0 0 var(--bb-frame-card-radius) var(--bb-frame-card-radius)) !important;
+
+    &::before,
+    & > [data-sidebar="inset-edge"] {
+      border-radius: var(--bb-frame-card-radius) !important;
+    }
+
+    /* The hairline continuing the sidebar seam up through the title bar. */
+    &::after {
+      display: none !important;
+    }
+  }
+}
+
+/* ------------------------------------------------------------ scroll blur */
+/* The composer dock is a sticky footer inside the transcript's scroller, so
+   the transcript already slides under it; bb painted it solid, with a short
+   fade above. As in Tern, the transcript instead blurs more and more as it
+   moves down under the dock until it is gone: four stacked backdrop blurs
+   (1, 3, 8, 24 px), each switching on a little lower, from 40px above the
+   dock. Paint order is tree order, weakest first: footer::before, the dock's
+   ::before and ::after, footer::after. */
+[data-scroll-footer] > div.bg-background {
+  background: transparent !important;
+
+  & > .bg-gradient-to-b.pointer-events-none {
+    display: none;
+  }
+}
+
+[data-scroll-footer]::before,
+[data-scroll-footer]::after,
+[data-scroll-footer] > div.bg-background::before,
+[data-scroll-footer] > div.bg-background::after {
+  content: "";
+  position: absolute;
+  inset: -40px 0 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+[data-scroll-footer]::before {
+  -webkit-backdrop-filter: blur(1px);
+  backdrop-filter: blur(1px);
+  mask-image: linear-gradient(to bottom, transparent, #000 24px);
+}
+
+[data-scroll-footer] > div.bg-background::before {
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  mask-image: linear-gradient(to bottom, transparent 16px, #000 48px);
+}
+
+[data-scroll-footer] > div.bg-background::after {
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  mask-image: linear-gradient(to bottom, transparent 40px, #000 72px);
+}
+
+[data-scroll-footer]::after {
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  mask-image: linear-gradient(to bottom, transparent 64px, #000 104px);
 }
 
 /* --------------------------------------------------------------- title bar */
@@ -182,6 +291,34 @@ header[data-queued-messages-mode] > [aria-expanded] > span.font-normal:first-chi
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* Expanded, bb moves the wait ("Scheduled for 5:52 PM · in 32m") into the message
+   row, which left the header empty; shell/queue-wait.ts mirrors it back here. */
+header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait] {
+  &::before {
+    content: "";
+    flex: none;
+    width: 12px;
+    height: 12px;
+    background: var(--color-subtle-foreground, var(--muted-foreground));
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='10'/%3E%3Cpath d='M12 6v6l4 2'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
+
+  &::after {
+    content: attr(data-tern-queue-wait);
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: var(--text-2xs, 11px);
+    color: var(--color-subtle-foreground, var(--muted-foreground));
+  }
+
+  /* The count stays at the right edge, after the mirrored wait. */
+  & > .ml-auto {
+    order: 1;
+  }
 }
 
 /* ------------------------------------------------------------------ blocks */

@@ -1,17 +1,25 @@
 // Tern for bb — frontend.
 // - Title-bar navigation (New thread, Search, ... as icons; nothing above the thread list).
 // - ````tern blocks, ```chart tables and ```svg figures in assistant replies.
-// - A content script that keeps app.css live app-wide: Tern's figure palette,
-//   block styles, and the glass surfaces used when the Mac window is see-through.
+// - Numbered #N pills in the composer for each attached image or file.
+// - A content script that keeps app.css live app-wide (Tern's figure palette,
+//   block styles, glass surfaces) and fills the expanded queue card's header.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
+import { InlineAttachmentTokens } from "./composer/inline-attachments";
 import { EmptyNavigation, TopBar } from "./nav/topbar";
+import { mountQueueWait } from "./shell/queue-wait";
 import "./styles.css";
 
 export default definePluginApp((app) => {
   // app.css is retained for the lifetime of a content script, which is what makes
   // the glass and figure-palette rules apply across the whole app shell.
-  app.contentScripts.register({ id: "shell", mount: () => undefined });
+  app.contentScripts.register({ id: "shell", mount: () => mountQueueWait() });
+
+  app.composer.customize({
+    id: "inline-attachments",
+    actions: [{ id: "attachment-tokens", component: InlineAttachmentTokens }],
+  });
 
   app.slots.experimental_sidebarNavigation({
     id: "topbar",

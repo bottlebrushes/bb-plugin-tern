@@ -216,6 +216,44 @@
   --ansi-15: #f7f7f8;
 }
 
+/*
+ * Terminal: Tern's termview colors. bb builds xterm's theme from <html>'s
+ * computed --sidebar (background), --foreground (text, cursor) and --muted
+ * (selection), so <html> carries the terminal's values and body restores the
+ * app's; only the terminal and its pane frame see the terminal ones.
+ */
+:root {
+  --sidebar: #fcfcfb;
+  --foreground: #1f2126;
+  --muted: rgb(61 111 255 / 20%);
+}
+
+:root.dark {
+  --sidebar: #0b0b0c;
+  --foreground: #e4e4e7;
+  --muted: rgb(90 140 255 / 32%);
+}
+
+body {
+  --sidebar: #efefec;
+  --foreground: #1b1c20;
+  --muted: #f4f4f2;
+}
+
+.dark body {
+  --sidebar: #08080a;
+  --foreground: #ededed;
+  --muted: #1d1d21;
+}
+
+[data-app-terminal] {
+  --sidebar: #fcfcfb;
+}
+
+.dark [data-app-terminal] {
+  --sidebar: #0b0b0c;
+}
+
 ::selection {
   background: rgb(from var(--ring) r g b / 22%);
 }
