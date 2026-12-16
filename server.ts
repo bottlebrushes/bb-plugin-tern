@@ -22,8 +22,8 @@ export default async function plugin(bb: BbPluginApi) {
       type: "boolean",
       label: "Install window glass on Macs",
       description:
-        "Keep ~/.config/bb-glass and ~/Applications/bb Glass.app current on connected Macs that have the bb desktop app. Open bb from \"bb Glass\" to get the see-through window.",
-      default: true,
+        "Write ~/.config/bb-glass and ~/Applications/bb Glass.app on connected Macs that have the bb desktop app, and keep them current. Open bb from \"bb Glass\" to get the see-through window.",
+      default: false,
     },
   });
   const { teachAgents, windowGlass } = await settings.get();

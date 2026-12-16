@@ -1,9 +1,18 @@
 {
   "name": "bb-plugin-tern",
-  "version": "0.2.3",
+  "version": "0.2.4",
   "type": "module",
   "keywords": [
-    "bb-plugin"
+    "bb-plugin",
+    "theme",
+    "dark-mode",
+    "glass",
+    "charts",
+    "callouts",
+    "dashboards",
+    "markdown",
+    "navigation",
+    "omp"
   ],
   "engines": {
     "bb": ">=0.52",
@@ -11,9 +20,9 @@
   },
   "bb": {
     "name": "Tern",
-    "description": "Tern's look and rich replies in bb: the Tern palette, see-through window on Macs, title-bar navigation, and ````tern blocks, ```chart tables and ```svg figures in agent replies.",
+    "description": "Turn bb near-black and see-through, and let agents reply with stat tiles, step lists, cards, trees and charts.",
     "branding": {
-      "icon": "Bird"
+      "icon": "./assets/icon.svg"
     },
     "server": "./server.ts",
     "app": "./app.tsx",
@@ -28,7 +37,17 @@
       }
     ]
   },
-  "bbMarketplace": {},
+  "bbMarketplace": {
+    "category": "themes-and-appearance",
+    "secondaryCategories": [
+      "thread-content"
+    ],
+    "screenshots": [
+      "./screenshots/blocks.png",
+      "./screenshots/charts.png",
+      "./screenshots/app.png"
+    ]
+  },
   "dependencies": {
     "@radix-ui/react-slot": "^1.5.1",
     "zod": "^4.6.5"
@@ -60,9 +79,11 @@
     "tailwind-merge": "^3.7.3",
     "vaul": "^1.1.2"
   },
-  "description": "Tern for bb: Tern palette and window glass, title-bar navigation, and Tern rich replies (blocks, charts, SVG figures).",
+  "description": "Turn bb near-black and see-through, and let agents reply with stat tiles, step lists, cards, trees and charts.",
   "repository": {
     "type": "git",
     "url": "https://github.com/bottlebrushes/bb-plugin-tern.git"
-  }
+  },
+  "license": "MIT",
+  "author": "bottlebrushes"
 }

@@ -93,16 +93,20 @@ html.dark,
     background: transparent !important;
   }
 
+  /* The sidebar's own surfaces go clear. --sidebar itself stays solid: bb also
+     paints terminals with it, and a clear terminal renders black. */
+  html[data-tern-glass] :is([data-sidebar="panel"], [data-sidebar="sidebar"], [data-sidebar="content"], [data-sidebar] .bg-sidebar) {
+    background-color: transparent !important;
+  }
+
   html[data-tern-glass],
   html[data-tern-glass] .light {
-    --sidebar: transparent;
     --background: rgba(251, 251, 250, 0.9);
     --canvas: rgba(251, 251, 250, 0.9);
   }
 
   html[data-tern-glass].dark,
   html[data-tern-glass] .dark {
-    --sidebar: transparent;
     --background: rgba(15, 15, 18, 0.92);
     --canvas: rgba(15, 15, 18, 0.92);
   }

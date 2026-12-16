@@ -197,7 +197,7 @@ exec /usr/bin/open -a /Applications/bb.app
 <dict>
   <key>CFBundleName</key><string>bb Glass</string>
   <key>CFBundleDisplayName</key><string>bb Glass</string>
-  <key>CFBundleIdentifier</key><string>local.danielwalker.bb-glass</string>
+  <key>CFBundleIdentifier</key><string>app.bb-plugin-tern.glass</string>
   <key>CFBundleExecutable</key><string>launch</string>
   <key>CFBundleIconFile</key><string>icon</string>
   <key>CFBundlePackageType</key><string>APPL</string>

@@ -96,10 +96,23 @@
   --pill-surface-selected: linear-gradient(to bottom, #f4f4f2, #ececea);
   --pill-surface-selected-border: rgba(24, 26, 44, 0.14);
 
-  --terminal-background: #f8f8f6;
-  --terminal-foreground: #1b1c20;
-  --terminal-cursor: #3d6fff;
-  --terminal-selection: rgba(61, 111, 255, 0.22);
+  /* Terminal: bb draws terminals on --sidebar with these ANSI colors (Tern's terminal palette). */
+  --ansi-0: #1f2126;
+  --ansi-1: #cf3a3f;
+  --ansi-2: #1d8a5a;
+  --ansi-3: #a86a00;
+  --ansi-4: #2f5fe0;
+  --ansi-5: #8a4fd8;
+  --ansi-6: #0f7f93;
+  --ansi-7: #6f727b;
+  --ansi-8: #80838c;
+  --ansi-9: #e5484d;
+  --ansi-10: #2fae74;
+  --ansi-11: #c98a0b;
+  --ansi-12: #3d6fff;
+  --ansi-13: #a86af4;
+  --ansi-14: #16a3c4;
+  --ansi-15: #9ea1a8;
 }
 
 .dark {
@@ -184,10 +197,23 @@
   --pill-surface-selected: linear-gradient(to bottom, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.09));
   --pill-surface-selected-border: rgba(255, 255, 255, 0.15);
 
-  --terminal-background: #0c0c0d;
-  --terminal-foreground: #ededed;
-  --terminal-cursor: #5a8cff;
-  --terminal-selection: rgba(90, 140, 255, 0.28);
+  /* Terminal: bb draws terminals on --sidebar with these ANSI colors (Tern's terminal palette). */
+  --ansi-0: #50525a;
+  --ansi-1: #ff6166;
+  --ansi-2: #3ecf8e;
+  --ansi-3: #f5b13d;
+  --ansi-4: #5b8dff;
+  --ansi-5: #b98cff;
+  --ansi-6: #35c7e6;
+  --ansi-7: #c9cad0;
+  --ansi-8: #7a7c85;
+  --ansi-9: #ff8a8e;
+  --ansi-10: #6fe3b0;
+  --ansi-11: #ffd27a;
+  --ansi-12: #8fb6ff;
+  --ansi-13: #d2b3ff;
+  --ansi-14: #7fdcf0;
+  --ansi-15: #f7f7f8;
 }
 
 ::selection {
