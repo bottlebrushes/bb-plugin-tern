@@ -206,14 +206,11 @@ html.dark,
    ::before and ::after, footer::after. Blur alone spreads a bright image's
    light around rather than hiding it, so the strongest layer also carries a
    veil in the panel's own color: whatever passes beneath fades into the
-   panel. On glass that is the panel as Tern's window shows it. */
+   panel. */
 [data-scroll-footer] {
   --tern-dock-veil: var(--background);
 }
 
-html[data-tern-glass].dark [data-scroll-footer] {
-  --tern-dock-veil: rgb(32 33 36);
-}
 [data-scroll-footer] > div.bg-background {
   background: transparent !important;
 
@@ -256,6 +253,22 @@ html[data-tern-glass].dark [data-scroll-footer] {
   -webkit-backdrop-filter: blur(24px);
   backdrop-filter: blur(24px);
   mask-image: linear-gradient(to bottom, transparent 64px, #000 104px);
+}
+
+/* On a glass window the blur stack would come out as a dark band (see
+   shell/dock-fade.ts); the transcript fades out instead, from 32px above the
+   dock to the composer's top edge, so the panel itself shows beneath. */
+html[data-tern-glass] {
+  & [data-scroll-footer]::before,
+  & [data-scroll-footer]::after,
+  & [data-scroll-footer] > div.bg-background::before,
+  & [data-scroll-footer] > div.bg-background::after {
+    display: none;
+  }
+
+  & [data-tern-dock-fade] {
+    mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 32px), transparent calc(var(--tern-fade-y) + 40px));
+  }
 }
 
 /* --------------------------------------------------------------- title bar */
