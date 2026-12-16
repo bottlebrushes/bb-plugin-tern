@@ -1,0 +1,195 @@
+/*
+ * Tern for bb
+ * Tern's palette (page/panel/card/raise, t1-t4 inks, l1-l4 hairlines, blue accent),
+ * Geist typography and neutral selection rows. The see-through window layer lives in
+ * the plugin's app stylesheet and applies only on a glass Mac window.
+ */
+@import url('https://cdn.jsdelivr.net/npm/geist@1.3.0/dist/fonts/geist-sans/style.css');
+@import url('https://cdn.jsdelivr.net/npm/geist@1.3.0/dist/fonts/geist-mono/style.css');
+
+:root,
+.light {
+  color-scheme: light;
+
+  --font-sans: "Geist", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-terminal: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --diffs-font-family: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  /* Surfaces: page → panel → card → raise */
+  --canvas: #fbfbfa;
+  --ink: #1b1c20;
+  --background: #fbfbfa;
+  --foreground: #1b1c20;
+  --card: #ffffff;
+  --card-foreground: #1b1c20;
+  --popover: #f5f5f6;
+  --popover-foreground: #1b1c20;
+  --secondary: #f4f4f2;
+  --secondary-foreground: #1b1c20;
+  --accent: #f4f4f2;
+  --accent-foreground: #1b1c20;
+  --muted: #f4f4f2;
+  --input: rgba(24, 26, 44, 0.14);
+
+  --surface-recessed: rgba(24, 26, 44, 0.04);
+  --surface-recessed-solid: #f4f4f2;
+  --surface-recessed-soft-solid: #f7f7f5;
+  --surface-raised: rgba(24, 26, 44, 0.025);
+  --surface-raised-solid: #ffffff;
+  --surface-scrim: rgba(251, 251, 250, 0.92);
+  --surface-selected: #ffffff;
+  --surface-selected-border: rgba(24, 26, 44, 0.09);
+
+  --state-hover: rgba(24, 26, 44, 0.06);
+  --state-active: rgba(24, 26, 44, 0.12);
+
+  --border: rgba(24, 26, 44, 0.09);
+  --border-hairline: rgba(24, 26, 44, 0.06);
+  --border-seam: rgba(24, 26, 44, 0.06);
+  --border-seam-vertical: rgba(24, 26, 44, 0.06);
+
+  /* Inks */
+  --muted-foreground: #55575f;
+  --readback-foreground: #55575f;
+  --subtle-foreground: #6a6c74;
+
+  /* Accent */
+  --primary: #2f63f0;
+  --primary-foreground: #ffffff;
+  --ring: #3d6fff;
+  --timeline-accent: #2448c4;
+  --file-accent: #2448c4;
+
+  /* Status */
+  --destructive: #e5484d;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #c4262e;
+  --warning: #d98a0b;
+  --warning-text: #9a5a00;
+  --attention: #d98a0b;
+  --attention-foreground: #1b1c20;
+  --success: #2fae74;
+  --success-foreground: #15784b;
+  --diff-added: #15784b;
+  --diff-removed: #c4262e;
+  --pr-merged: #7540bd;
+  --surface-destructive: rgba(229, 72, 77, 0.07);
+  --surface-destructive-border: rgba(229, 72, 77, 0.25);
+  --surface-attention: rgba(217, 138, 11, 0.12);
+
+  /* Sidebar sits on the page tone */
+  --sidebar: #efefec;
+  --sidebar-foreground: #1b1c20;
+  --sidebar-accent: rgba(24, 26, 44, 0.06);
+  --sidebar-accent-foreground: #1b1c20;
+  --sidebar-border: rgba(24, 26, 44, 0.06);
+  --sidebar-ring: #3d6fff;
+  --sidebar-search-match: rgba(61, 111, 255, 0.18);
+  --sidebar-search-match-border: rgba(61, 111, 255, 0.5);
+
+  /* Controls */
+  --pill-surface: linear-gradient(to bottom, #ffffff, #f7f7f5);
+  --pill-surface-border: rgba(24, 26, 44, 0.09);
+  --pill-foreground: #1b1c20;
+  --pill-icon: #55575f;
+  --pill-surface-selected: linear-gradient(to bottom, #f4f4f2, #ececea);
+  --pill-surface-selected-border: rgba(24, 26, 44, 0.14);
+
+  --terminal-background: #f8f8f6;
+  --terminal-foreground: #1b1c20;
+  --terminal-cursor: #3d6fff;
+  --terminal-selection: rgba(61, 111, 255, 0.22);
+}
+
+.dark {
+  color-scheme: dark;
+
+  --font-sans: "Geist", -apple-system, "SF Pro Text", system-ui, sans-serif;
+  --font-mono: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --font-terminal: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --diffs-font-family: "Ioskeley Mono Term", "Geist Mono", ui-monospace, "SF Mono", monospace;
+
+  --canvas: #0f0f12;
+  --ink: #ededed;
+  --background: #0f0f12;
+  --foreground: #ededed;
+  --card: #161619;
+  --card-foreground: #ededed;
+  --popover: #232327;
+  --popover-foreground: #ededed;
+  --secondary: #1d1d21;
+  --secondary-foreground: #ededed;
+  --accent: #1d1d21;
+  --accent-foreground: #ededed;
+  --muted: #1d1d21;
+  --input: rgba(255, 255, 255, 0.15);
+
+  --surface-recessed: rgba(255, 255, 255, 0.035);
+  --surface-recessed-solid: #161619;
+  --surface-recessed-soft-solid: #131316;
+  --surface-raised: rgba(255, 255, 255, 0.03);
+  --surface-raised-solid: #161619;
+  --surface-scrim: rgba(8, 8, 10, 0.88);
+  --surface-selected: rgba(255, 255, 255, 0.07);
+  --surface-selected-border: rgba(255, 255, 255, 0.1);
+
+  --state-hover: rgba(255, 255, 255, 0.07);
+  --state-active: rgba(255, 255, 255, 0.13);
+
+  --border: rgba(255, 255, 255, 0.1);
+  --border-hairline: rgba(255, 255, 255, 0.07);
+  --border-seam: rgba(255, 255, 255, 0.07);
+  --border-seam-vertical: rgba(255, 255, 255, 0.07);
+
+  --muted-foreground: #a1a1a1;
+  --readback-foreground: #a1a1a1;
+  --subtle-foreground: #8a8a92;
+
+  --primary: #2a5fe0;
+  --primary-foreground: #ffffff;
+  --ring: #5a8cff;
+  --timeline-accent: #9dbcff;
+  --file-accent: #9dbcff;
+
+  --destructive: #ff6166;
+  --destructive-foreground: #ffffff;
+  --destructive-text: #ff7b7f;
+  --warning: #f5a524;
+  --warning-text: #f5a524;
+  --attention: #f5a524;
+  --attention-foreground: #08080a;
+  --success: #3ecf8e;
+  --success-foreground: #3ecf8e;
+  --diff-added: #3ecf8e;
+  --diff-removed: #ff6166;
+  --pr-merged: #a86af4;
+  --surface-destructive: rgba(255, 97, 102, 0.09);
+  --surface-destructive-border: rgba(255, 97, 102, 0.3);
+  --surface-attention: rgba(245, 165, 36, 0.12);
+
+  --sidebar: #08080a;
+  --sidebar-foreground: #ededed;
+  --sidebar-accent: rgba(255, 255, 255, 0.07);
+  --sidebar-accent-foreground: #ededed;
+  --sidebar-border: rgba(255, 255, 255, 0.07);
+  --sidebar-ring: #5a8cff;
+  --sidebar-search-match: rgba(90, 140, 255, 0.22);
+  --sidebar-search-match-border: rgba(90, 140, 255, 0.5);
+
+  --pill-surface: linear-gradient(to bottom, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.04));
+  --pill-surface-border: rgba(255, 255, 255, 0.1);
+  --pill-foreground: #ededed;
+  --pill-icon: #a1a1a1;
+  --pill-surface-selected: linear-gradient(to bottom, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.09));
+  --pill-surface-selected-border: rgba(255, 255, 255, 0.15);
+
+  --terminal-background: #0c0c0d;
+  --terminal-foreground: #ededed;
+  --terminal-cursor: #5a8cff;
+  --terminal-selection: rgba(90, 140, 255, 0.28);
+}
+
+::selection {
+  background: rgb(from var(--ring) r g b / 22%);
+}

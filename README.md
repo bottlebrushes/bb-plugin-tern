@@ -1,0 +1,24 @@
+# bb-plugin-tern
+
+Tern's look and Tern-style rich replies for bb.
+
+- **Tern theme** — Settings → Appearance → Tern (`plugin:tern:tern`): Tern's near-black panels, blue accent, Geist type.
+- **Window glass (macOS)** — the host entry keeps `~/.config/bb-glass` and `~/Applications/bb Glass.app` current on connected Macs that have the bb desktop app. Open bb from **bb Glass** (or a Dock tile pointing at it) for the see-through window. bb only makes windows transparent on Linux, so the launcher starts bb with a one-shot localhost inspector, turns on macOS vibrancy, and closes the inspector.
+- **Title-bar navigation** — Settings → Appearance → Navigation → *Tern title bar*: New thread, Search and the other destinations as icons in the title bar; nothing above the thread list.
+- **Rich replies** — agents are told (thread instructions) to use, and bb renders:
+  - ` ````tern ` fences holding omp's `:::` blocks: `note` `tip` `important` `warning` `caution` `insight`, `details`, `tabs`/`tab`, `columns`/`column`, `cards`/`card`, `steps`, `stats`, `tree`.
+  - ` ```chart ` fences: a Markdown table, shown as a table with a chart underneath (bars, grouped bars, small multiples, lines over time, before → after).
+  - ` ```svg ` fences: static SVG themed through `var(--fg)`, `--muted`, `--accent`, `--c1…--c6`, shown as an image (no script, no network).
+
+Settings (`bb plugin config tern`): `teachAgents` (instructions on/off), `windowGlass` (Mac file sync on/off).
+
+## Develop
+
+```sh
+npm install
+npx tsc -p .
+bb plugin build        # writes dist/, which is committed so git installs need no npm
+```
+
+Release: bump `version` in package.json, build, commit, tag `vX.Y.Z`, push with tags. Installs from
+`git:https://github.com/bottlebrushes/bb-plugin-tern@^0` pick it up with `bb plugin update tern`.

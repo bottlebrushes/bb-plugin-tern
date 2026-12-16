@@ -1,0 +1,1 @@
+Tern for bb brings the Tern app's look and its rich agent replies into bb: Tern's palette, a see-through window on Macs, navigation icons in the title bar, and Tern blocks (callouts, tabs, cards, steps, stats, trees), charts under numeric tables, and themed SVG figures in agent replies.

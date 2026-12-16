@@ -1,0 +1,536 @@
+/* Tern for bb — app-wide styles (kept live by the plugin's content script).
+   Values come from Tern's own stylesheet so blocks and figures match it. */
+
+/* ---------------------------------------------------------------- palette */
+
+:root {
+  --tern-accent: #3d6fff;
+  --tern-ok: #2fae74;
+  --tern-warn: #d98a0b;
+  --tern-bad: #e5484d;
+  --tern-violet: #7540bd;
+  --tern-teal: #0b7894;
+  --tern-t1: #1b1c20;
+  --tern-t2: #55575f;
+  --tern-t3: #6a6c74;
+  --tern-l1: rgba(24, 26, 44, 0.06);
+  --tern-l2: rgba(24, 26, 44, 0.09);
+  --tern-l3: rgba(24, 26, 44, 0.14);
+  --tern-card: #ffffff;
+  --tern-raise: #f4f4f2;
+  --tern-code-bg: #f8f8f6;
+  --tern-glass-hi: #fff;
+
+  /* Author-facing figure palette (```svg var(--fg) …, charts). */
+  --tern-fig-fg: #1b1c20;
+  --tern-fig-muted: #6a6c74;
+  --tern-fig-border: rgba(24, 26, 44, 0.14);
+  --tern-fig-surface: #f4f4f2;
+  --tern-fig-accent: #3d6fff;
+  --tern-fig-success: #2fae74;
+  --tern-fig-warning: #d98a0b;
+  --tern-fig-error: #e5484d;
+  --tern-fig-c1: #8a3fd6;
+  --tern-fig-c2: #1d7f52;
+  --tern-fig-c3: #2448c4;
+  --tern-fig-c4: #0b7894;
+  --tern-fig-c5: #b25e00;
+  --tern-fig-c6: #1b1c20;
+  --tern-c1: var(--tern-fig-c3);
+  --tern-c2: var(--tern-fig-c2);
+  --tern-c3: var(--tern-fig-c1);
+  --tern-c4: var(--tern-fig-c5);
+  --tern-c5: var(--tern-fig-c4);
+  --tern-c6: var(--tern-fig-error);
+}
+
+html.dark,
+.dark {
+  --tern-accent: #5a8cff;
+  --tern-ok: #3ecf8e;
+  --tern-warn: #f5a524;
+  --tern-bad: #ff6166;
+  --tern-violet: #a86af4;
+  --tern-teal: #4fd2ee;
+  --tern-t1: #ededed;
+  --tern-t2: #a1a1a1;
+  --tern-t3: #8a8a92;
+  --tern-l1: rgba(255, 255, 255, 0.07);
+  --tern-l2: rgba(255, 255, 255, 0.1);
+  --tern-l3: rgba(255, 255, 255, 0.15);
+  --tern-card: #161619;
+  --tern-raise: #1d1d21;
+  --tern-code-bg: #0c0c0d;
+  --tern-glass-hi: rgba(255, 255, 255, 0.05);
+
+  --tern-fig-fg: #ededed;
+  --tern-fig-muted: #8a8a92;
+  --tern-fig-border: rgba(255, 255, 255, 0.15);
+  --tern-fig-surface: #1d1d21;
+  --tern-fig-accent: #5a8cff;
+  --tern-fig-success: #3ecf8e;
+  --tern-fig-warning: #f5a524;
+  --tern-fig-error: #ff6166;
+  --tern-fig-c1: #c29bff;
+  --tern-fig-c2: #5fd39c;
+  --tern-fig-c3: #8fb6ff;
+  --tern-fig-c4: #4fd2ee;
+  --tern-fig-c5: #f5b54a;
+  --tern-fig-c6: #ededed;
+}
+
+/* ------------------------------------------------------------ window glass */
+/* glass.cjs (native vibrancy) sets data-tern-glass on <html>. Chrome (sidebar,
+   title row) shows the window material; the main panel stays Tern's near-solid
+   panel. Below bb's md breakpoint the sidebar is an overlay sheet, so the
+   window keeps the opaque theme there. */
+
+@media (min-width: 768px) {
+  html[data-tern-glass],
+  html[data-tern-glass] body,
+  html[data-tern-glass] #root,
+  html[data-tern-glass] [data-app-shell] {
+    background: transparent !important;
+  }
+
+  html[data-tern-glass],
+  html[data-tern-glass] .light {
+    --sidebar: transparent;
+    --background: rgba(251, 251, 250, 0.9);
+    --canvas: rgba(251, 251, 250, 0.9);
+  }
+
+  html[data-tern-glass].dark,
+  html[data-tern-glass] .dark {
+    --sidebar: transparent;
+    --background: rgba(15, 15, 18, 0.92);
+    --canvas: rgba(15, 15, 18, 0.92);
+  }
+
+  html[data-tern-glass] [data-promptbox] {
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+}
+
+/* --------------------------------------------------------------- title bar */
+
+.tern-topbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  min-width: 0;
+}
+
+.tern-topbar-btn {
+  position: relative;
+  width: var(--bb-sidebar-control-size);
+  height: var(--bb-sidebar-control-size);
+  flex: none;
+  color: var(--muted-foreground);
+}
+
+.tern-topbar-btn [data-icon-root],
+.tern-topbar-btn svg {
+  width: var(--bb-sidebar-control-icon-size, 16px);
+  height: var(--bb-sidebar-control-icon-size, 16px);
+}
+
+.tern-topbar-btn[aria-current="page"] {
+  color: var(--foreground);
+  background: var(--state-active);
+}
+
+.tern-topbar-badge {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tern-accent);
+}
+
+/* ------------------------------------------------------------------ blocks */
+
+.tern-blocks {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 4px 0 16px;
+}
+
+.tern-md > :first-child {
+  margin-top: 0;
+}
+
+.tern-md > :last-child {
+  margin-bottom: 0;
+}
+
+.tern-md-inline p {
+  margin: 0;
+}
+
+.tern-titled {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tern-block-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tern-t1);
+}
+
+/* Callouts: note=accent, tip=ok, important=violet, warning=warn, caution=bad, insight=teal. */
+.tern-callout {
+  --tone: var(--tern-accent);
+  display: flex;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--tone) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 14%, transparent);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.tern-callout[data-tone="success"] { --tone: var(--tern-ok); }
+.tern-callout[data-tone="violet"] { --tone: var(--tern-violet); }
+.tern-callout[data-tone="teal"] { --tone: var(--tern-teal); }
+.tern-callout[data-tone="warning"] {
+  --tone: var(--tern-warn);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+}
+.tern-callout[data-tone="error"] {
+  --tone: var(--tern-bad);
+  background: color-mix(in srgb, var(--tone) 7%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 22%, transparent);
+}
+
+.tern-co-ic {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  margin-top: 2px;
+  color: var(--tone);
+}
+
+.tern-co-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.tern-co-title {
+  font-weight: 600;
+  color: var(--tern-t1);
+  margin-bottom: 2px;
+}
+
+/* Details */
+.tern-summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  color: var(--tern-t1);
+  cursor: pointer;
+}
+
+.tern-chev {
+  width: 12px;
+  height: 12px;
+  color: var(--tern-t3);
+  transition: transform 0.15s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.tern-details.open .tern-chev {
+  transform: rotate(90deg);
+}
+
+.tern-details-body {
+  margin-top: 8px;
+  padding-left: 18px;
+}
+
+/* Tabs: Tern's segmented strip */
+.tern-tabs {
+  display: inline-flex;
+  align-self: flex-start;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 2px;
+  border-radius: 8px;
+  background: var(--tern-l1);
+}
+
+.tern-tab {
+  height: 26px;
+  padding: 0 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  color: var(--tern-t2);
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.tern-tab:hover {
+  color: var(--tern-t1);
+}
+
+.tern-tab.on {
+  color: var(--tern-t1);
+  background: var(--tern-card);
+  box-shadow: 0 0 0 1px var(--tern-l2), 0 1px 2px rgba(0, 0, 0, 0.12);
+}
+
+/* Columns and cards */
+.tern-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(30ch, 100%), 1fr));
+  gap: 16px;
+}
+
+.tern-column-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--tern-t3);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 6px;
+}
+
+.tern-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr));
+  gap: 12px;
+}
+
+.tern-card {
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: var(--tern-card);
+  box-shadow: 0 0 0 1px var(--tern-l2), inset 0 1px 0 var(--tern-glass-hi);
+  overflow: hidden;
+}
+
+.tern-card-head {
+  padding: 10px 14px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tern-t1);
+  border-bottom: 1px solid var(--tern-l1);
+}
+
+.tern-card-body {
+  padding: 12px 14px;
+  font-size: 13.5px;
+}
+
+/* Steps: status glyphs on a rail */
+.tern-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tern-step {
+  position: relative;
+  display: flex;
+  gap: 10px;
+  padding: 0 0 10px;
+}
+
+.tern-step:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 9px;
+  top: 22px;
+  bottom: 2px;
+  width: 1px;
+  background: var(--tern-l3);
+}
+
+.tern-step-glyph {
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  margin-top: 1px;
+  flex: none;
+  border-radius: 50%;
+  color: var(--tern-t3);
+  box-shadow: inset 0 0 0 1px var(--tern-l3);
+}
+
+.tern-step-glyph svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tern-step[data-status="done"] .tern-step-glyph {
+  color: var(--tern-ok);
+  background: color-mix(in srgb, var(--tern-ok) 14%, transparent);
+  box-shadow: none;
+}
+
+.tern-step[data-status="failed"] .tern-step-glyph {
+  color: var(--tern-bad);
+  background: color-mix(in srgb, var(--tern-bad) 14%, transparent);
+  box-shadow: none;
+}
+
+.tern-step[data-status="pending"] .tern-step-text {
+  color: var(--tern-t2);
+}
+
+.tern-step-text {
+  min-width: 0;
+  flex: 1;
+}
+
+/* Stats: Tern's flat strip of tiles */
+.tern-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 1px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--tern-l2);
+  box-shadow: 0 0 0 1px var(--tern-l2);
+}
+
+.tern-stat {
+  padding: 12px 14px;
+  background: var(--tern-card);
+  min-width: 0;
+}
+
+.tern-stat-label {
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--tern-t3);
+}
+
+.tern-stat-value {
+  margin-top: 4px;
+  font-size: 20px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--tern-t1);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.tern-stat-before {
+  font-weight: 400;
+  color: var(--tern-t3);
+}
+
+.tern-stat-arrow {
+  margin: 0 6px;
+  font-weight: 400;
+  color: var(--tern-t3);
+}
+
+.tern-stat-sub {
+  margin-top: 2px;
+  font-size: 12px;
+  color: var(--tern-t3);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tree */
+.tern-tree {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--tern-code-bg);
+  box-shadow: 0 0 0 1px var(--tern-l1);
+  font-size: 13px;
+}
+
+.tern-tree-node {
+  position: relative;
+  padding-left: calc(var(--d) * 18px);
+}
+
+.tern-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+}
+
+.tern-tree-ic {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  color: var(--tern-t3);
+}
+
+.tern-tree-row.dir .tern-tree-ic,
+.tern-tree-row.dir .tern-tree-lbl {
+  color: var(--tern-accent);
+  font-weight: 600;
+}
+
+.tern-tree-lbl {
+  min-width: 0;
+}
+
+.tern-tree-note {
+  padding-left: 20px;
+  color: var(--tern-t3);
+  font-size: 12px;
+}
+
+/* --------------------------------------------------------------- figures */
+
+.tern-figure {
+  margin: 4px 0 16px;
+  display: flex;
+  justify-content: center;
+}
+
+.tern-figure img {
+  max-width: 100%;
+  height: auto;
+}
+
+.tern-chart {
+  margin: 4px 0 16px;
+}
+
+.tern-chart-plot {
+  margin-top: 10px;
+  padding: 10px 6px 4px;
+  border-radius: 12px;
+  background: var(--tern-card);
+  box-shadow: 0 0 0 1px var(--tern-l2);
+}
+
+.tern-chart-plot svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font-family: Geist, -apple-system, system-ui, "SF Pro Text", sans-serif;
+}
+
+.tern-multiples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+  gap: 8px;
+}
+
+.tern-multiples figcaption {
+  font-size: 12px;
+  color: var(--tern-t3);
+  padding: 0 12px;
+}
