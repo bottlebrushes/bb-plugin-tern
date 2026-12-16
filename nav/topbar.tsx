@@ -100,7 +100,7 @@ function useTitleBarAnchor(): TitleBarAnchor | null {
         const shell = document.querySelector<HTMLElement>("[data-app-shell]");
         const sidebar = document.querySelector<HTMLElement>('[data-sidebar="sidebar"]');
         const collapsed = document.querySelector('[data-collapsible][data-state][data-side="left"]')?.getAttribute("data-state") === "collapsed";
-        // The sidebar toggle when shown; Go forward when sidebar-drag.ts hides the toggle.
+        // The sidebar toggle when shown; Go forward when it is hidden (the Sidebar Drag plugin hides it).
         const toggle = document.querySelector<HTMLElement>('[data-sidebar="trigger"]');
         const after = toggle && toggle.offsetParent !== null ? toggle : document.querySelector<HTMLElement>('button[aria-label="Go forward"]');
         if (shell === null || !shell.hasAttribute("data-framed") || after === null || sidebar === null || collapsed) {
