@@ -79,13 +79,22 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
         if (event.clientX - startX < OPEN_AFTER) return;
         stop();
         toggleSidebar();
-        // Hand the rest of the drag to bb's own resize handle once it is back. bb resizes by
-        // (pointer x − press x) from the saved width, so pressing "at" the saved width makes the
-        // sidebar edge follow the pointer.
-        requestAnimationFrame(() => {
+        // Hand the rest of the drag to bb's own resize handle once the sidebar is open again.
+        // bb resizes by (pointer x − press x) from the saved width, so pressing "at" the saved
+        // width makes the sidebar edge follow the pointer.
+        let frames = 0;
+        let settled = false;
+        const handOff = () => {
+          const handle = document.querySelector(HANDLE);
+          // Wait for the expanded state to commit, then one more frame for bb's handlers to rebind.
+          if ((!settled || isCollapsed() || handle === null) && ++frames < 40) {
+            settled = !isCollapsed() && handle !== null;
+            requestAnimationFrame(handOff);
+            return;
+          }
           const gap = document.querySelector<HTMLElement>('[data-sidebar="gap"]');
           const saved = gap ? Number.parseFloat(getComputedStyle(gap).getPropertyValue("--sidebar-width")) : Number.NaN;
-          document.querySelector(HANDLE)?.dispatchEvent(
+          handle?.dispatchEvent(
             new PointerEvent("pointerdown", {
               bubbles: true,
               cancelable: true,
@@ -97,7 +106,8 @@ export function mountSidebarDrag(signal: AbortSignal): () => void {
               clientY: event.clientY,
             }),
           );
-        });
+        };
+        requestAnimationFrame(handOff);
       };
       const stop = () => {
         window.removeEventListener("pointermove", move);
