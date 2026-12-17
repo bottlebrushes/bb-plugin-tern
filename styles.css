@@ -1117,7 +1117,8 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
 /* Markdown tables take Tern's .tbl card, the same card as a chart's plot: bb
    drew a bordered grid. The scroll wrapper becomes the card (12px corners, an
    l2 ring, the card fill) and the table fills it; under a small muted header,
-   every other row carries a faint ink tint instead of ruled lines, and a wide
+   every other row, starting with the first so it stands off the header,
+   carries a faint ink tint instead of ruled lines, and a wide
    table's first column stays put as it scrolls, edged with a hairline once it
    has. The tint is an image over the pinned cell's card fill, so the band runs
    unbroken beneath it. */
@@ -1155,7 +1156,7 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
     color: var(--tern-t3);
   }
 
-  & tbody > tr:nth-child(even) > td {
+  & tbody > tr:nth-child(odd) > td {
     background-image: linear-gradient(var(--tern-tbl-stripe), var(--tern-tbl-stripe));
   }
 
