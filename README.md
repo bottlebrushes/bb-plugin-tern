@@ -2,6 +2,15 @@
 
 Tern's look and Tern-style rich replies for bb.
 
+![bb with Tern's glass over the macOS wallpaper: tile navigation, a reply with stat tiles and a step list](screenshots/hero.jpg)
+
+| | |
+|---|---|
+| ![A state diagram beside a see-through terminal](screenshots/checkout.jpg) | ![A step list beside the diff panel, both on glass](screenshots/diff.jpg) |
+| ![Tern-style menu over a gantt chart](screenshots/menus.jpg) | ![Stat tiles, steps and a callout](screenshots/blocks.png) |
+
+![A chart under a table and an SVG figure](screenshots/charts.png)
+
 - **Tern theme** — Settings → Appearance → Tern (`plugin:tern:tern`): Tern's near-black panels, blue accent, Geist type.
 - **Window glass (macOS)** — the host entry keeps `~/.config/bb-glass` and `~/Applications/bb Glass.app` current on connected Macs that have the bb desktop app. Open bb from **bb Glass** (or a Dock tile pointing at it) for the see-through window. bb only makes windows transparent on Linux, so the launcher starts bb with a one-shot localhost inspector, loads `glass.cjs`, and closes the inspector. The glass is Tern's "Clear" material: the window server blurs what is behind the window (radius 56, via the small native module in `glass/native`, rebuilt with `glass/native/build.sh`), and the stylesheet paints Tern's own translucent page and panel fills over it, matched to Tern's window pixel for pixel.
 - **Tile navigation** — Settings → Appearance → Navigation → *Tern tiles*: New thread, Search and More as three large icon tiles in one row above the thread list; More holds every other destination.
