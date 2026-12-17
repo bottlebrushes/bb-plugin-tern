@@ -13,11 +13,6 @@
   --tern-t1: #1b1c20;
   --tern-t2: #55575f;
   --tern-t3: #6a6c74;
-  --tern-t4: #b3b5bb;
-  /* Tern's data hues the welcome mark runs through as it fills. */
-  --tern-data-3: oklch(55% 0.12 75);
-  --tern-data-4: oklch(55% 0.12 305);
-  --tern-data-7: oklch(55% 0.12 110);
   --tern-l1: rgba(24, 26, 44, 0.06);
   --tern-l2: rgba(24, 26, 44, 0.09);
   --tern-l3: rgba(24, 26, 44, 0.14);
@@ -61,10 +56,6 @@ html.dark,
   --tern-t1: #ededed;
   --tern-t2: #a1a1a1;
   --tern-t3: #8a8a92;
-  --tern-t4: #55555c;
-  --tern-data-3: oklch(68% 0.1 75);
-  --tern-data-4: oklch(68% 0.1 305);
-  --tern-data-7: oklch(68% 0.1 110);
   --tern-l1: rgba(255, 255, 255, 0.07);
   --tern-l2: rgba(255, 255, 255, 0.1);
   --tern-l3: rgba(255, 255, 255, 0.15);
@@ -449,14 +440,14 @@ html[data-tern-glass] {
 /* The welcome section (home/welcome.tsx) leads the column, above the composer,
    as omp's lockup does in Tern: its wrapper dissolves into the column so this
    one section can move up while any other plugin's stay below; the slot's
-   heading is kept for screen readers only. Values from Tern 0.9.58. */
+   heading is kept for screen readers only. */
 [data-testid="plugin-homepage-sections"]:has(> [id="plugin-homepage:tern:welcome"]) {
   display: contents;
 }
 
 [id="plugin-homepage:tern:welcome"] {
   order: -1;
-  margin: 0 0 22px !important;
+  margin: 0 0 24px !important;
 
   & > h2 {
     position: absolute;
@@ -469,185 +460,82 @@ html[data-tern-glass] {
 }
 
 .tern-welcome {
-  --tern-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --tern-ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   display: flex;
   justify-content: center;
-  align-items: center;
-  gap: 0 14px;
-  height: 52px;
 }
 
+/* The mark eases in out of a soft blur, then a narrow band of light crosses it
+   once every seven seconds and rests. One ink, no colour: the motion is the
+   only ornament. */
 .tern-welcome-logo {
-  flex: none;
-  width: 46px;
-  height: 37px;
-  overflow: visible;
-  animation: tern-welcome-rise 0.7s var(--tern-out) both;
+  width: 60px;
+  height: 48px;
+  animation: tern-welcome-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   & .mark {
-    animation: tern-welcome-fill 1.3s var(--tern-out) both;
+    fill: var(--tern-t1);
   }
 
-  & .trace {
-    stroke-dasharray: 1 1;
-    animation: tern-welcome-trace 1.5s var(--tern-out) both;
+  & .sheen {
+    transform-box: view-box;
+    animation: tern-welcome-sheen 7s cubic-bezier(0.45, 0, 0.25, 1) 1.1s infinite both;
   }
 
-  & :is(.s0, .s1, .s2) {
-    stop-color: var(--tern-t1);
+  & .edge {
+    stop-color: #fff;
+    stop-opacity: 0;
   }
 
-  & .s0 {
-    animation: tern-welcome-s0 2.4s var(--tern-ease) both;
-  }
-
-  & .s1 {
-    animation: tern-welcome-s1 2.4s var(--tern-ease) both;
-  }
-
-  & .s2 {
-    animation: tern-welcome-s2 2.4s var(--tern-ease) both;
+  & .peak {
+    stop-color: #fff;
+    stop-opacity: 0.35;
   }
 }
 
-.tern-welcome-mark {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 3px;
-  animation: tern-welcome-slide 0.6s var(--tern-out) 0.25s both;
+/* On the near-white dark-mode ink, the ink dims a touch so the light reads. */
+.dark .tern-welcome-logo {
+  & .mark {
+    fill-opacity: 0.86;
+  }
+
+  & .peak {
+    stop-opacity: 0.7;
+  }
 }
 
-.tern-welcome-wordmark {
-  font-size: 40px;
-  font-weight: 600;
-  line-height: 0.9;
-  letter-spacing: -0.045em;
-  color: var(--tern-t1);
-}
-
-.tern-welcome-version {
-  font-size: 12px;
-  line-height: 1.2;
-  color: var(--tern-t4);
-}
-
-@keyframes tern-welcome-rise {
+@keyframes tern-welcome-in {
   from {
     opacity: 0;
-    transform: translateY(6px) scale(0.94);
+    transform: translateY(8px) scale(0.96);
+    filter: blur(6px);
   }
 
   to {
     opacity: 1;
     transform: none;
+    filter: none;
   }
 }
 
-@keyframes tern-welcome-slide {
+@keyframes tern-welcome-sheen {
   from {
-    opacity: 0;
-    transform: translateX(-8px);
+    transform: translateX(0) skewX(-18deg);
   }
 
+  24%,
   to {
-    opacity: 1;
-    transform: none;
+    transform: translateX(860px) skewX(-18deg);
   }
 }
 
-@keyframes tern-welcome-trace {
-  from {
-    stroke-dashoffset: 1;
-    stroke-opacity: 1;
-  }
-
-  60% {
-    stroke-dashoffset: 0;
-    stroke-opacity: 1;
-  }
-
-  to {
-    stroke-dashoffset: 0;
-    stroke-opacity: 0;
-  }
-}
-
-@keyframes tern-welcome-fill {
-  from,
-  35% {
-    fill-opacity: 0;
-  }
-
-  to {
-    fill-opacity: 1;
-  }
-}
-
-@keyframes tern-welcome-s0 {
-  from {
-    stop-color: var(--tern-data-4);
-  }
-
-  35% {
-    stop-color: var(--tern-data-7);
-  }
-
-  65% {
-    stop-color: var(--tern-data-3);
-  }
-
-  to {
-    stop-color: var(--tern-t1);
-  }
-}
-
-@keyframes tern-welcome-s1 {
-  from {
-    stop-color: var(--tern-data-3);
-  }
-
-  35% {
-    stop-color: var(--tern-data-4);
-  }
-
-  65% {
-    stop-color: var(--tern-data-7);
-  }
-
-  to {
-    stop-color: var(--tern-t1);
-  }
-}
-
-@keyframes tern-welcome-s2 {
-  from {
-    stop-color: var(--tern-data-7);
-  }
-
-  35% {
-    stop-color: var(--tern-data-3);
-  }
-
-  65% {
-    stop-color: var(--tern-data-4);
-  }
-
-  to {
-    stop-color: var(--tern-t1);
-  }
-}
-
-/* Without motion the lockup is simply there, filled in the text ink. */
 @media (prefers-reduced-motion: reduce) {
-  .tern-welcome,
-  .tern-welcome * {
-    animation: none !important;
+  .tern-welcome-logo,
+  .tern-welcome-logo .sheen {
+    animation: none;
   }
 
-  .tern-welcome-logo .trace {
-    stroke-opacity: 0;
+  .tern-welcome-logo .sheen {
+    display: none;
   }
 }
 

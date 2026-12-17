@@ -3,7 +3,7 @@
 //    plugin renders: ````tern blocks, ```chart tables, ```svg figures.
 // 2. Keeps the Mac glass files current on enrolled macOS machines (see host.ts).
 import type { BbPluginApi } from "@get-bb/plugin-sdk";
-import { appContract, hostContract } from "./contract";
+import { hostContract } from "./contract";
 import { AGENT_INSTRUCTIONS } from "./instructions";
 import pkg from "./package.json" with { type: "json" };
 
@@ -29,13 +29,6 @@ export default async function plugin(bb: BbPluginApi) {
   const { teachAgents, windowGlass } = await settings.get();
 
   if (teachAgents) bb.agents.contributeInstructions(() => AGENT_INSTRUCTIONS);
-
-  bb.rpc.register(appContract, {
-    async bbVersion() {
-      const { currentVersion } = await bb.sdk.system.version();
-      return { version: currentVersion };
-    },
-  });
 
   const host = bb.hosts.experimental_client({ contract: hostContract });
 

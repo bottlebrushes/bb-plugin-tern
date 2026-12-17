@@ -2,8 +2,7 @@
 // - Navigation as three large icon tiles above the thread list (New thread, Search, More).
 // - ````tern blocks, ```chart tables and ```svg figures in assistant replies.
 // - Numbered #N pills in the composer for each attached image or file.
-// - bb's mark, wordmark and version over the New thread composer, as Tern opens
-//   an omp chat.
+// - bb's mark over the New thread composer, as Tern opens an omp chat.
 // - A content script that keeps app.css live app-wide (Tern's figure palette,
 //   block styles, glass surfaces), fills the expanded queue card's header, and
 //   on a glass window fades the transcript under the composer and lets the

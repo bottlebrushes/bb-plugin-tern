@@ -17,7 +17,7 @@ Glass is optional and off by default. bb's own launch path is unchanged; the lau
 
 Choose *Tern tiles* under Settings → Appearance → Navigation: Search, More and New thread become three large tiles above the thread list, and More holds every other destination.
 
-A new thread opens like an omp chat in Tern: the composer centred in the pane under bb's mark, wordmark and version, the mark tracing in and filling through a few colours before it settles.
+A new thread opens like an omp chat in Tern: the composer centred in the pane under bb's mark, which eases in and catches a soft sheen of light every few seconds.
 
 Every dropdown, context menu and popover takes Tern's menu styling: rounder corners, roomier rows, a hairline edge and a soft shadow.
 
