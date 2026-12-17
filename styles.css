@@ -173,7 +173,11 @@ html.dark,
    corner. */
 
 @media (min-width: 768px) {
-  [data-framed] [data-sidebar="collapsible-body"] {
+  /* Without the card, the list sits on the window frame; surfaces inside it
+     that paint the sidebar color (the thread list's own background) go clear
+     too, or they read as a darker box inside the sidebar. */
+  [data-framed] [data-sidebar="collapsible-body"],
+  [data-framed] [data-sidebar="collapsible-body"] .bg-sidebar {
     border-color: transparent !important;
     background: transparent !important;
   }
@@ -420,11 +424,13 @@ html[data-tern-glass] {
 }
 
 /* bb's "updates available" button wore the same grey fill as a selected
-   control; it reads as a notice instead: accent icon and dot, no fill. */
+   control. It reads as a notice instead: the footer's grey icon, no fill, and
+   a dot in Tern's update color (the cyan of its "Restart to update"). */
 [data-testid="sidebar-update-button"] {
+  --tern-update: rgb(8 145 178);
   position: relative;
   background: transparent !important;
-  color: var(--tern-accent) !important;
+  color: var(--muted-foreground) !important;
 
   &::after {
     content: "";
@@ -434,12 +440,17 @@ html[data-tern-glass] {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--tern-accent);
+    background: var(--tern-update);
   }
 
   &:hover {
-    background: rgb(from var(--tern-accent) r g b / 0.14) !important;
+    background: rgb(from var(--foreground) r g b / 0.08) !important;
+    color: var(--foreground) !important;
   }
+}
+
+.dark [data-testid="sidebar-update-button"] {
+  --tern-update: rgb(63 211 255);
 }
 
 .tern-nav-badge {
