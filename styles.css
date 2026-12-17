@@ -395,6 +395,15 @@ html.dark,
   mask-image: linear-gradient(to bottom, transparent 64px, #000 104px);
 }
 
+/* The fade's edge, kept by shell/dock-fade.ts as the transcript scrolls.
+   Not inherited: rewritten every scroll frame, an inherited property would
+   restyle every message under the transcript. */
+@property --tern-fade-y {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+
 /* On a glass window the blur stack would come out as a dark band (see
    shell/dock-fade.ts); the transcript fades out instead, over the 56px above
    the dock, so the panel itself shows beneath. It is gone by the dock's top
