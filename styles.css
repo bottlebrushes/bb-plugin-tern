@@ -409,12 +409,16 @@ html[data-tern-glass] {
   }
 
   /* The fade masks the transcript column; a mask hides everything outside its
-     box, which cut wide blocks (tables, diagrams) that bb lets reach past the
-     column. Unclipped and repeated sideways, it only fades downward. */
+     box, which cut wide blocks (code, diagrams) that bb lets reach past the
+     column. Unclipped and five columns wide, one gradient covers them and
+     only fades downward; tiled sideways instead, its seams drew dark lines
+     down the column's edges. */
   & [data-tern-dock-fade] {
     mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 56px), transparent var(--tern-fade-y));
-    mask-repeat: repeat-x;
     mask-clip: no-clip;
+    mask-repeat: no-repeat;
+    mask-size: 500% 100%;
+    mask-position: 50% 0;
   }
 }
 
@@ -1084,10 +1088,31 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
 }
 
 /* ------------------------------------------------------------------ tables */
-/* Tern sets a table 12px off its caption and the text around it; bb's my-2
-   left the card 8px under its title. */
+/* A table keeps to the text column like the prose and charts around it: bb
+   widened tables of long text up to 1100px past the column (inline width and
+   offsets on the block and its scroll wrapper). Tern sets a table 12px off its
+   caption and the text around it; bb's my-2 left the card 8px under its
+   title. */
 [data-markdown-preview] [data-wide-block]:has(> .overflow-x-auto > table) {
+  width: auto !important;
+  margin-inline: 0 !important;
   margin-block: 12px;
+
+  & > .overflow-x-auto {
+    width: 100%;
+    min-width: 0 !important;
+    margin-inline: 0 !important;
+  }
+}
+
+/* A thread or file pill in a cell wraps its name instead of holding the
+   column at its full one-line width. */
+[data-markdown-preview] [data-wide-block] > .overflow-x-auto > table .prompt-mention-pill {
+  border-radius: 8px;
+
+  & > .truncate {
+    white-space: normal;
+  }
 }
 
 /* Markdown tables take Tern's .tbl card, the same card as a chart's plot: bb
