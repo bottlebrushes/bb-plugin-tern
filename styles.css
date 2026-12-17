@@ -301,14 +301,34 @@ html[data-tern-glass] {
    label at the top of its window: 13px medium in Tern's secondary ink (read
    from Tern's renderer for its light and abyss themes). The wrapper is the same
    for bb's title and a plugin's (threadHeaderTitle). */
+[data-testid="app-page-header-content-row"] {
+  --tern-title-ink: rgb(95 95 95);
+}
+
+.dark [data-testid="app-page-header-content-row"] {
+  --tern-title-ink: rgb(156 167 179);
+}
+
 [data-testid="app-page-header-content-row"] .text-sm.font-normal.transition-colors {
   font-size: 13px;
   font-weight: 500;
-  color: rgb(95 95 95);
+  color: var(--tern-title-ink);
+
+  /* Everything in the title (a plugin's Linear pill: logo, id) shares its ink,
+     and a pill is a rounded square like the tiles, not a capsule. */
+  & button,
+  & button * {
+    color: inherit !important;
+  }
+
+  & button {
+    border-radius: 8px !important;
+  }
 }
 
-.dark [data-testid="app-page-header-content-row"] .text-sm.font-normal.transition-colors {
-  color: rgb(156 167 179);
+/* The Thread actions "…" right after the title, in the same ink. */
+[data-testid="app-page-header-content-row"] button[aria-label="Thread actions"] {
+  color: var(--tern-title-ink);
 }
 
 /* -------------------------------------------------------------- navigation */
