@@ -305,11 +305,11 @@ html[data-tern-glass] {
    label at the top of its window: 13px medium in Tern's secondary ink (read
    from Tern's renderer for its light and abyss themes). The wrapper is the same
    for bb's title and a plugin's (threadHeaderTitle). */
-[data-testid="app-page-header-content-row"] {
+:root {
   --tern-title-ink: rgb(95 95 95);
 }
 
-.dark [data-testid="app-page-header-content-row"] {
+.dark {
   --tern-title-ink: rgb(156 167 179);
 }
 
@@ -409,7 +409,7 @@ html[data-tern-glass] {
     background: transparent !important;
     font-size: 13px;
     font-weight: 500;
-    color: var(--foreground);
+    color: var(--tern-title-ink);
 
     & img {
       width: 16px;
