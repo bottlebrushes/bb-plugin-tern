@@ -200,11 +200,10 @@ html.dark,
     }
   }
 
-  /* Popovers, menus and dialogs: a near-solid fill that lets the window show
-     through faintly. Without a backdrop blur (see above), less would leave the
-     text underneath readable through the menu. */
+  /* Popovers, menus and dialogs stay solid on glass: the window doesn't show
+     through them. */
   html[data-tern-glass] :is(.bg-popover, [role="menu"], [role="listbox"]) {
-    background-color: rgb(from var(--tern-pop-fill) r g b / 0.94) !important;
+    background-color: var(--tern-pop-fill) !important;
   }
 }
 
