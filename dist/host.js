@@ -108,10 +108,9 @@ function glassify(win) {
   // switching back to bb. Keep it rendered while out of sight. Applied again on
   // every page load: a page that loads while the window is hidden only wakes
   // when the setting is applied to it.
-  const keepRendered = () => win.webContents.setBackgroundThrottling(false);
-  keepRendered();
+  win.webContents.setBackgroundThrottling(false);
   win.webContents.on('dom-ready', () => {
-    keepRendered();
+    win.webContents.setBackgroundThrottling(false);
     markPage(win.webContents);
   });
   if (!win.webContents.isLoading()) markPage(win.webContents);
