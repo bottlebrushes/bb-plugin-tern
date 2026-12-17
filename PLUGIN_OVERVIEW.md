@@ -1,8 +1,23 @@
-## A darker, calmer bb
+## Tern's look, inside bb
 
-The Tern theme gives bb near-black panels, a blue accent, hairline borders and Geist type. Pick it under Settings → Appearance.
+The Tern theme gives bb near-black panels, a blue accent, hairline borders and Geist type. Pick it under Settings → Appearance. The thread title and the project picker share one quiet grey with the icons, and the main panel sits on the window as a rounded card with a soft rim, the way Tern's panes do.
 
-New thread, Search and the rest of the navigation move out of the sidebar into compact icons. In the desktop app they sit in the pane header beside the thread title, so the sidebar starts with your threads.
+## See-through glass on macOS
+
+Turn on "Install window glass on Macs" and open bb from the **bb Glass** launcher the plugin adds to `~/Applications`. The window becomes Tern's Clear glass, measured against Tern pixel for pixel:
+
+- Your desktop shows blurred through the sidebar and title bar, and more faintly through the reading panel.
+- Side panels and the terminal share the panel's glass instead of sitting on a black slab.
+- Board cards, the composer, the cards above it, menus and popovers take matching translucent fills, so nothing reads as a darker box.
+- The transcript fades out under the composer instead of piling up behind it.
+
+Glass is optional and off by default. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
+
+## A sidebar that starts with your threads
+
+Choose *Tern tiles* under Settings → Appearance → Navigation: Search, More and New thread become three large tiles above the thread list, and More holds every other destination.
+
+Every dropdown, context menu and popover takes Tern's menu styling: rounder corners, roomier rows, a hairline edge and a soft shadow.
 
 ## Replies that read like dashboards
 
@@ -16,9 +31,11 @@ The plugin teaches every agent a small set of blocks, and bb draws them:
 
 Agents use them only where they fit, and plain prose everywhere else. Turn the guide off with the "Teach agents Tern blocks" setting.
 
-## See-through window on macOS
+## Small touches
 
-Optional and off by default. Turn on "Install window glass on Macs" and the plugin writes a small launcher, bb Glass, to `~/Applications` on each connected Mac with the bb desktop app. Open bb from it and the window turns to frosted glass like Tern's: the desktop shows blurred through the sidebar and title bar, and more faintly through the reading panel. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
+- Images and files you attach show as numbered **#1**, **#2** pills in the composer, with thumbnails.
+- A queued message shows when it will send.
+- The terminal uses Tern's colors.
 
 ## Requirements
 
