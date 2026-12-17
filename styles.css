@@ -155,6 +155,12 @@ html.dark,
     background-color: transparent !important;
   }
 
+  /* Terminals show the panel's glass: shell/terminal-glass.ts switches xterm to
+     a transparent canvas, and its own elements drop their theme background. */
+  html[data-tern-glass] [data-app-terminal] :is(.xterm, .xterm-viewport, .xterm-scrollable-element) {
+    background-color: transparent !important;
+  }
+
   /* Secondary surfaces on the glass sidebar (board cards, toolbar selects)
      take the tiles' translucent fill instead of the near-solid background, so
      they read as part of the window, and a step lighter on hover. Scoped to

@@ -4,13 +4,15 @@
 // - Numbered #N pills in the composer for each attached image or file.
 // - A content script that keeps app.css live app-wide (Tern's figure palette,
 //   block styles, glass surfaces), fills the expanded queue card's header, and
-//   fades the transcript under the composer on a glass window.
+//   on a glass window fades the transcript under the composer and lets the
+//   glass show through terminals.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
 import { InlineAttachmentTokens } from "./composer/inline-attachments";
 import { NavTiles } from "./nav/tiles";
 import { mountDockFade } from "./shell/dock-fade";
 import { mountQueueWait } from "./shell/queue-wait";
+import { mountTerminalGlass } from "./shell/terminal-glass";
 import "./styles.css";
 
 export default definePluginApp((app) => {
@@ -21,9 +23,11 @@ export default definePluginApp((app) => {
     mount: () => {
       const unmountQueueWait = mountQueueWait();
       const unmountDockFade = mountDockFade();
+      const unmountTerminalGlass = mountTerminalGlass();
       return () => {
         unmountQueueWait();
         unmountDockFade();
+        unmountTerminalGlass();
       };
     },
   });
