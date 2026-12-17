@@ -155,6 +155,18 @@ html.dark,
     background-color: transparent !important;
   }
 
+  /* A card attached to the composer (the message queue) runs 12px under it,
+     as far as the composer's corner radius, so its
+     fill rounds out the composer's top corners. Under the translucent
+     composer that strip doubled the fill into a lighter band; only the two
+     corner wedges outside the composer's 12px corners keep painting. */
+  html[data-tern-glass] [data-scroll-footer] .bg-surface-raised-solid.rounded-b-none {
+    mask:
+      linear-gradient(#000 0 0) top / 100% calc(100% - 12px) no-repeat,
+      radial-gradient(circle at 100% 100%, transparent 11.5px, #000 12px) left bottom / 12px 12px no-repeat,
+      radial-gradient(circle at 0 100%, transparent 11.5px, #000 12px) right bottom / 12px 12px no-repeat;
+  }
+
   /* A side panel lives inside the main pane, whose glass fill is already
      behind it; its own solid sidebar-colored layer goes clear. */
   html[data-tern-glass] aside[data-surface-tone]::before {
