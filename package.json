@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-tern",
-  "version": "0.4.3",
+  "version": "0.4.4",
   "type": "module",
   "keywords": [
     "bb-plugin",

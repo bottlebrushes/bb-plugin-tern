@@ -8,7 +8,7 @@
 // - band: low braille hills over the horizon, crests half violet, drifting
 //   on a 0.1s-step clock; fades in from 0.68s.
 // - mark: the lockup logo as flickering braille dots over a dim fill, in bb's
-//   own white-to-grey; fades in from 0.6s.
+//   own colouring (white on dark, black on light); fades in from 0.6s.
 //
 // plus the horizon line and haze Tern draws through the composer's middle.
 // The shader functions keep Tern's names (oi_*) and constants; the one change
@@ -527,9 +527,14 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     gl.uniform1f(loc.lineScale, k.lineScale);
     gl.uniform1f(loc.sweep, k.sweep);
     const style = getComputedStyle(canvas);
-    gl.uniform3fv(loc.ink, parseRgb(style.getPropertyValue("--tern-t1").trim(), [0.93, 0.93, 0.93]));
+    const ink = parseRgb(style.getPropertyValue("--tern-t1").trim(), [0.93, 0.93, 0.93]);
+    const soft = parseRgb(style.getPropertyValue("--tern-t2").trim(), [0.63, 0.63, 0.63]);
+    gl.uniform3fv(loc.ink, ink);
     gl.uniform3fv(loc.hi, parseRgb(style.getPropertyValue("--tern-accent").trim(), [0.35, 0.55, 1]));
-    gl.uniform3fv(loc.markLo, parseRgb(style.getPropertyValue("--tern-t2").trim(), [0.63, 0.63, 0.63]));
+    // White to soft grey on dark; on light the mark stays black, shading only to charcoal.
+    const dark = document.documentElement.classList.contains("dark");
+    const depth = dark ? 1 : 0.3;
+    gl.uniform3fv(loc.markLo, ink.map((c, i) => c + ((soft[i] ?? c) - c) * depth));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
