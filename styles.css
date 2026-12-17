@@ -336,6 +336,67 @@ html[data-tern-glass] {
   }
 }
 
+/* The BB Sidebar plugin's project dropdown under the tiles: a filled control
+   that matches them, its name in Tern's title style, instead of a bare label. */
+[data-bb-sidebar-root] > div:has(> div > button[aria-label^="Project scope"]) {
+  padding: 0 6px 8px;
+}
+
+[data-bb-sidebar-root] div.relative:has(> button[aria-label^="Project scope"]) {
+  min-height: 36px;
+  border-radius: 10px;
+  background: rgb(from var(--foreground) r g b / 0.06);
+  transition: background-color 120ms;
+
+  &:hover,
+  &:has(> button[aria-expanded="true"]) {
+    background: rgb(from var(--foreground) r g b / 0.1);
+  }
+
+  & > button[aria-label^="Project scope"] {
+    min-height: 36px;
+    padding: 6px 10px;
+    border-radius: inherit;
+    background: transparent !important;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--foreground);
+
+    & img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+    }
+  }
+
+  & > button[aria-label="Reset project filter"]:hover {
+    background: rgb(from var(--foreground) r g b / 0.1);
+  }
+}
+
+/* bb's "updates available" button wore the same grey fill as a selected
+   control; it reads as a notice instead: accent icon and dot, no fill. */
+[data-testid="sidebar-update-button"] {
+  position: relative;
+  background: transparent !important;
+  color: var(--tern-accent) !important;
+
+  &::after {
+    content: "";
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--tern-accent);
+  }
+
+  &:hover {
+    background: rgb(from var(--tern-accent) r g b / 0.14) !important;
+  }
+}
+
 .tern-nav-badge {
   position: absolute;
   top: 7px;

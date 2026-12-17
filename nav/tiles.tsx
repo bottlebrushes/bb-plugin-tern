@@ -1,4 +1,4 @@
-// Tern-style navigation: New thread, Search and More as three large icon tiles
+// Tern-style navigation: Search, More and New thread as three large icon tiles
 // in one row at the top of the sidebar, above the thread list, the way browser
 // sidebars show their top destinations. More holds every other destination.
 import { useState } from "react";
@@ -71,13 +71,12 @@ function OverflowRow({ item, close }: { item: ExperimentalSidebarNavigationItem;
 export function NavTiles() {
   const { items, actions } = useSidebarNavigation();
   const [menuOpen, setMenuOpen] = useState(false);
-  const shown = [NEW_THREAD, SEARCH].map((id) => items.find((item) => item.id === id)).filter((item) => item !== undefined);
-  const overflow = items.filter((item) => !shown.includes(item));
+  const search = items.find((item) => item.id === SEARCH);
+  const newThread = items.find((item) => item.id === NEW_THREAD);
+  const overflow = items.filter((item) => item !== search && item !== newThread);
   return (
     <div className="tern-nav-tiles" role="toolbar" aria-label="Navigation">
-      {shown.map((item) => (
-        <Tile key={item.id} item={item} />
-      ))}
+      {search ? <Tile item={search} /> : null}
       <DropdownMenu open={menuOpen} onOpenChange={setMenuOpen}>
         <Tooltip>
           <TooltipTrigger asChild>
@@ -89,7 +88,7 @@ export function NavTiles() {
           </TooltipTrigger>
           <TooltipContent side="bottom">More</TooltipContent>
         </Tooltip>
-        <DropdownMenuContent align="end" className="min-w-52">
+        <DropdownMenuContent align="center" className="min-w-52">
           {overflow.map((item) => (
             <OverflowRow key={item.id} item={item} close={() => setMenuOpen(false)} />
           ))}
@@ -100,6 +99,7 @@ export function NavTiles() {
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
+      {newThread ? <Tile item={newThread} /> : null}
     </div>
   );
 }
