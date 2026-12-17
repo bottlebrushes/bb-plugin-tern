@@ -421,6 +421,21 @@ html[data-tern-glass] {
   }
 }
 
+/* --------------------------------------------------------------- new thread */
+/* A new thread's composer sits in the middle of the pane, not 56px under its
+   top: the page fills the scroller as a column and the composer block takes
+   equal space above and below, so it stays centred as it grows. */
+:has(> [data-testid="root-compose-compact-home"]) {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+
+[data-testid="root-compose-compact-home"] {
+  margin-block: auto;
+  padding-top: 16px;
+}
+
 /* ------------------------------------------------------------ header title */
 /* The thread title in a pane's header reads like Tern's own title, the session
    label at the top of its window: 13px medium, in the same grey as the
