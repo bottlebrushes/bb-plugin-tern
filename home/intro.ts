@@ -324,9 +324,11 @@ function markField(): Float32Array {
   if (!ctx) return field;
   ctx.translate(-VIEW.x, -VIEW.y);
   ctx.fill(new Path2D(MARK), "evenodd");
+  // A hairline where one b passes under the other: 4 units (about 1.3px at
+  // the lockup's size), cut square so it reads as a break, not a stroke.
   ctx.globalCompositeOperation = "destination-out";
-  ctx.lineWidth = 16;
-  ctx.lineCap = "round";
+  ctx.lineWidth = 4;
+  ctx.lineCap = "butt";
   ctx.stroke(new Path2D(SEAMS));
   const pixels = ctx.getImageData(0, 0, w, h).data;
   const inside = new Uint8Array(w * h);
