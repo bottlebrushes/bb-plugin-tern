@@ -8,6 +8,7 @@
 //   glass show through terminals.
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
+import { InteractiveFence } from "./blocks/interactive";
 import { InlineAttachmentTokens } from "./composer/inline-attachments";
 import { NavTiles } from "./nav/tiles";
 import { mountDockFade } from "./shell/dock-fade";
@@ -49,4 +50,5 @@ export default definePluginApp((app) => {
   app.slots.experimental_codeFenceRenderer({ id: "blocks", languages: ["tern"], component: TernFence });
   app.slots.experimental_codeFenceRenderer({ id: "chart", languages: ["chart"], component: ChartFence });
   app.slots.experimental_codeFenceRenderer({ id: "svg", languages: ["svg"], component: SvgFence });
+  app.slots.experimental_codeFenceRenderer({ id: "interactive", languages: ["interactive"], component: InteractiveFence });
 });

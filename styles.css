@@ -1002,6 +1002,53 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
   margin: 4px 0 16px;
 }
 
+/* ```interactive: a sandboxed page in a card like the chart's plot. */
+.tern-interactive {
+  margin: 4px 0 16px;
+  border-radius: 12px;
+  background: var(--tern-card);
+  box-shadow: 0 0 0 1px var(--tern-l2);
+  overflow: hidden;
+}
+
+.tern-interactive-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 8px 6px 12px;
+  border-bottom: 1px solid var(--tern-l2);
+}
+
+.tern-interactive-kind {
+  font: 12px var(--font-mono, ui-monospace, monospace);
+  color: var(--tern-t3);
+}
+
+.tern-interactive-toggle {
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  color: var(--tern-t3);
+
+  &:hover {
+    background: rgb(from var(--foreground) r g b / 0.06);
+    color: var(--foreground);
+  }
+}
+
+/* The frame's color-scheme matches the page's, or Chromium paints an opaque canvas behind it. */
+.tern-interactive-frame {
+  display: block;
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color-scheme: light;
+}
+
+.dark .tern-interactive-frame {
+  color-scheme: dark;
+}
+
 .tern-chart-plot {
   margin-top: 10px;
   padding: 10px 6px 4px;
