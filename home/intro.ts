@@ -7,14 +7,16 @@
 //   lockup and every other dot drops out, shuffled (1.03s).
 // - band: low braille hills over the horizon, crests half violet, drifting
 //   on a 0.1s-step clock; fades in from 0.68s.
-// - mark: the lockup logo as flickering braille dots over a dim fill, in bb's
-//   own colouring (white on dark, black on light); fades in from 0.6s.
+// - mark: the lockup logo, solid, with braille dots flickering across it;
+//   fades in from 0.6s.
 //
 // plus the horizon line and haze Tern draws through the composer's middle.
-// The shader functions keep Tern's names (oi_*) and constants; the one change
-// is the mark: omp's rectangles become bb's mark, sampled from a signed
-// distance field of bb-logo.svg. bb's composer is translucent on glass, so
-// nothing is drawn over it or its controls.
+// The shader functions keep Tern's names (oi_*) and constants. Changed for
+// bb: omp's rectangles become bb's mark, sampled from a signed distance field
+// of bb-logo.svg; the mark is solid (Tern lights its dots over a 30% fill);
+// and everything takes the mark's own tones (white to grey on dark, black to
+// charcoal on light) where Tern uses omp's hues. Nothing is drawn over the
+// composer or its controls.
 
 /** bb's mark (bb-logo.svg in the app bundle): two interwoven b's as one even-odd outline. */
 const MARK =
@@ -23,17 +25,6 @@ const MARK =
 const SEAMS = "M243.173 132.901 219.168 226.258M221.66 343.061C247.234 321.797 270.309 286.682 279.815 258.612";
 /** The logo's viewBox, in mark units: the lockup tile is this box. */
 const VIEW = { x: -8, y: -8, w: 507, h: 405 };
-
-/**
- * omp's colors in Tern's abyss theme (`--rd-omp`: data-3, data-7, data-4,
- * a2), measured off Tern's lit welcome dots, in straight sRGB 0–1.
- */
-const OMP: readonly (readonly [number, number, number])[] = [
-  [170 / 255, 129 / 255, 212 / 255],
-  [157 / 255, 133 / 255, 222 / 255],
-  [81 / 255, 154 / 255, 214 / 255],
-  [59 / 255, 108 / 255, 255 / 255],
-];
 
 const VERTEX = `#version 300 es
 in vec2 a;
@@ -205,7 +196,7 @@ vec4 oi_mark(OiFrame f, vec2 p) {
   vec2 c = floor(p / 2.4);
   vec2 o = p - (c + 0.5) * 2.4;
   float lit = step(0.45, oi_noise(c * 0.6 + vec2(f.t * 3.0, 0.0)));
-  float m = 0.3 + 0.7 * lit * oi_cover(length(o) - 0.75, f.px);
+  float m = 0.85 + 0.15 * lit * oi_cover(length(o) - 0.75, f.px);
   return vec4(oi_mark_color(f, q), 1.0) * m * cov;
 }
 
@@ -454,10 +445,6 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     c3: u("uC3"), hi: u("uHi"), markLo: u("uMarkLo"), sdf: u("uSdf"),
   };
   gl.uniform1i(loc.sdf, 0);
-  gl.uniform3fv(loc.c0, OMP[0] ?? [1, 1, 1]);
-  gl.uniform3fv(loc.c1, OMP[1] ?? [1, 1, 1]);
-  gl.uniform3fv(loc.c2, OMP[2] ?? [1, 1, 1]);
-  gl.uniform3fv(loc.c3, OMP[3] ?? [1, 1, 1]);
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
@@ -529,12 +516,19 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     const style = getComputedStyle(canvas);
     const ink = parseRgb(style.getPropertyValue("--tern-t1").trim(), [0.93, 0.93, 0.93]);
     const soft = parseRgb(style.getPropertyValue("--tern-t2").trim(), [0.63, 0.63, 0.63]);
-    gl.uniform3fv(loc.ink, ink);
-    gl.uniform3fv(loc.hi, parseRgb(style.getPropertyValue("--tern-accent").trim(), [0.35, 0.55, 1]));
-    // White to soft grey on dark; on light the mark stays black, shading only to charcoal.
+    // The mark's tones: white to soft grey on dark; on light black, shading
+    // only to charcoal. Tern's four-colour palette (hills' crests, print head,
+    // horizon) runs through the same range, so the whole scene is one tone.
     const dark = document.documentElement.classList.contains("dark");
     const depth = dark ? 1 : 0.3;
-    gl.uniform3fv(loc.markLo, ink.map((c, i) => c + ((soft[i] ?? c) - c) * depth));
+    const tone = (t: number) => ink.map((c, i) => c + ((soft[i] ?? c) - c) * depth * t);
+    gl.uniform3fv(loc.ink, ink);
+    gl.uniform3fv(loc.hi, ink);
+    gl.uniform3fv(loc.markLo, tone(1));
+    gl.uniform3fv(loc.c0, tone(0));
+    gl.uniform3fv(loc.c1, tone(0.35));
+    gl.uniform3fv(loc.c2, tone(0.7));
+    gl.uniform3fv(loc.c3, tone(1));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
