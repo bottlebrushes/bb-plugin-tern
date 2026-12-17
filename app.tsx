@@ -1,5 +1,5 @@
 // Tern for bb — frontend.
-// - Title-bar navigation (New thread, Search, ... as icons; nothing above the thread list).
+// - Navigation as three large icon tiles above the thread list (New thread, Search, More).
 // - ````tern blocks, ```chart tables and ```svg figures in assistant replies.
 // - Numbered #N pills in the composer for each attached image or file.
 // - A content script that keeps app.css live app-wide (Tern's figure palette,
@@ -8,7 +8,7 @@
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
 import { InlineAttachmentTokens } from "./composer/inline-attachments";
-import { EmptyNavigation, TopBar } from "./nav/topbar";
+import { NavTiles } from "./nav/tiles";
 import { mountDockFade } from "./shell/dock-fade";
 import { mountQueueWait } from "./shell/queue-wait";
 import "./styles.css";
@@ -34,12 +34,12 @@ export default definePluginApp((app) => {
   });
 
   app.slots.experimental_sidebarNavigation({
+    // The id predates the tiles; it stays so saved navigation choices keep pointing here.
     id: "topbar",
-    title: "Tern title bar",
-    description: "New thread, Search and other destinations as icons in the title bar",
+    title: "Tern tiles",
+    description: "New thread, Search and More as large icon tiles above the thread list",
     placement: "list",
-    component: EmptyNavigation,
-    headerComponent: TopBar,
+    component: NavTiles,
   });
 
   app.slots.experimental_codeFenceRenderer({ id: "blocks", languages: ["tern"], component: TernFence });

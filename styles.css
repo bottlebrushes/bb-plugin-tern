@@ -271,57 +271,75 @@ html[data-tern-glass] {
   }
 }
 
-/* --------------------------------------------------------------- title bar */
+/* ------------------------------------------------------------ header title */
+/* The thread title in a pane's header reads like Tern's own title, the session
+   label at the top of its window: 13px medium in Tern's secondary ink (read
+   from Tern's renderer for its light and abyss themes). The wrapper is the same
+   for bb's title and a plugin's (threadHeaderTitle). */
+[data-testid="app-page-header-content-row"] .text-sm.font-normal.transition-colors {
+  font-size: 13px;
+  font-weight: 500;
+  color: rgb(95 95 95);
+}
 
-.tern-topbar {
+.dark [data-testid="app-page-header-content-row"] .text-sm.font-normal.transition-colors {
+  color: rgb(156 167 179);
+}
+
+/* -------------------------------------------------------------- navigation */
+/* nav/tiles.tsx: New thread, Search and More as one row of large tiles above
+   the thread list, the way browser sidebars show their top destinations. */
+
+.tern-nav-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  padding: 2px 6px 10px;
+}
+
+.tern-nav-tile {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 2px;
-  height: 100%;
-  min-width: 0;
-}
-
-.tern-topbar-btn {
-  position: relative;
-  width: var(--tern-btn, var(--bb-sidebar-control-size));
-  height: var(--tern-btn, var(--bb-sidebar-control-size));
-  flex: none;
+  justify-content: center;
+  height: 40px;
+  border-radius: 10px;
+  background: rgb(from var(--foreground) r g b / 0.06);
   color: var(--muted-foreground);
+  transition:
+    background-color 120ms,
+    color 120ms;
+
+  &:hover {
+    background: rgb(from var(--foreground) r g b / 0.1);
+    color: var(--foreground);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+  }
+
+  &[aria-current="page"] {
+    background: rgb(from var(--foreground) r g b / 0.14);
+    color: var(--foreground);
+  }
+
+  & [data-icon-root],
+  & svg {
+    width: 18px;
+    height: 18px;
+  }
 }
 
-/* Desktop: fixed over the start of the leftmost pane header (nav/topbar.tsx), left of the title. */
-.tern-titlebar {
-  position: fixed;
-  z-index: 40;
-  gap: 2px;
-  -webkit-app-region: no-drag;
-  app-region: no-drag;
-}
-
-html[data-tern-titlebar] [data-tern-nav-host] > :first-child {
-  margin-left: var(--tern-nav-w);
-}
-
-/* The sidebar's own header row is empty once the toolbar moved to the pane header. */
-html[data-tern-titlebar] [data-framed] [data-testid="app-sidebar-top-reserve-row"] {
-  display: none;
-}
-
-.tern-topbar-btn [data-icon-root],
-.tern-topbar-btn svg {
-  width: var(--bb-sidebar-control-icon-size, 16px);
-  height: var(--bb-sidebar-control-icon-size, 16px);
-}
-
-.tern-topbar-btn[aria-current="page"] {
-  color: var(--foreground);
-  background: var(--state-active);
-}
-
-.tern-topbar-badge {
+.tern-nav-badge {
   position: absolute;
-  top: 6px;
-  right: 6px;
+  top: 7px;
+  right: 9px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
