@@ -17,6 +17,7 @@
   --tern-l2: rgba(24, 26, 44, 0.09);
   --tern-l3: rgba(24, 26, 44, 0.14);
   --tern-card: #ffffff;
+  --tern-tbl-stripe: rgba(24, 26, 44, 0.03);
   --tern-raise: #f4f4f2;
   --tern-code-bg: #f8f8f6;
   --tern-glass-hi: #fff;
@@ -59,6 +60,7 @@ html.dark,
   --tern-l2: rgba(255, 255, 255, 0.1);
   --tern-l3: rgba(255, 255, 255, 0.15);
   --tern-card: #161619;
+  --tern-tbl-stripe: rgba(255, 255, 255, 0.03);
   --tern-raise: #1d1d21;
   --tern-code-bg: #0c0c0d;
   --tern-glass-hi: rgba(255, 255, 255, 0.05);
@@ -406,8 +408,13 @@ html[data-tern-glass] {
     display: none;
   }
 
+  /* The fade masks the transcript column; a mask hides everything outside its
+     box, which cut wide blocks (tables, diagrams) that bb lets reach past the
+     column. Unclipped and repeated sideways, it only fades downward. */
   & [data-tern-dock-fade] {
     mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 56px), transparent var(--tern-fade-y));
+    mask-repeat: repeat-x;
+    mask-clip: no-clip;
   }
 }
 
@@ -1079,9 +1086,11 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
 /* ------------------------------------------------------------------ tables */
 /* Markdown tables take Tern's .tbl card, the same card as a chart's plot: bb
    drew a bordered grid. The scroll wrapper becomes the card (12px corners, an
-   l2 ring, the card fill) and the table fills it; rows part with l1 hairlines
-   under a small muted header, and a wide table's first column stays put as it
-   scrolls, edged with a hairline once it has. */
+   l2 ring, the card fill) and the table fills it; under a small muted header,
+   every other row carries a faint ink tint instead of ruled lines, and a wide
+   table's first column stays put as it scrolls, edged with a hairline once it
+   has. The tint is an image over the pinned cell's card fill, so the band runs
+   unbroken beneath it. */
 [data-markdown-preview] [data-wide-block] > .overflow-x-auto:has(> table) {
   border-radius: 12px;
   background: var(--tern-card);
@@ -1105,20 +1114,19 @@ header[data-queued-messages-mode] > [aria-expanded="true"][data-tern-queue-wait]
   & :is(th, td) {
     padding: 9px 14px;
     border: 0;
-    border-bottom: 1px solid var(--tern-l1);
     vertical-align: top;
     color: var(--tern-t1);
   }
 
   & th {
-    border-bottom-color: var(--tern-l2);
+    border-bottom: 1px solid var(--tern-l2);
     font-size: 12px;
     font-weight: 500;
     color: var(--tern-t3);
   }
 
-  & tr:last-child > td {
-    border-bottom: 0;
+  & tbody > tr:nth-child(even) > td {
+    background-image: linear-gradient(var(--tern-tbl-stripe), var(--tern-tbl-stripe));
   }
 
   & tr > :first-child {
