@@ -144,9 +144,15 @@ html.dark,
     backdrop-filter: none !important;
   }
 
-  /* The composer takes the tiles' translucent fill instead of a darker slab. */
-  html[data-tern-glass] [data-promptbox] {
+  /* The composer and the cards stacked above it in the dock (plan progress,
+     uncommitted files) take the tiles' translucent fill instead of darker
+     slabs; a card's inner header drops its own fill. */
+  html[data-tern-glass] :is([data-promptbox], [data-scroll-footer] .bg-surface-raised-solid) {
     background-color: rgb(from var(--foreground) r g b / 0.05) !important;
+  }
+
+  html[data-tern-glass] [data-scroll-footer] .bg-surface-raised-solid .bg-background\/70 {
+    background-color: transparent !important;
   }
 
   /* A side panel lives inside the main pane, whose glass fill is already
