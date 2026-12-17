@@ -420,11 +420,6 @@ html[data-tern-glass] {
     display: none;
   }
 
-  /* The fade masks the transcript column; a mask hides everything outside its
-     box, which cut wide blocks (code, diagrams) that bb lets reach past the
-     column. Unclipped and five columns wide, one gradient covers them and
-     only fades downward; tiled sideways instead, its seams drew dark lines
-     down the column's edges. */
   /* The dock keeps a compositor layer of its own. bb's dock blur gave it one;
      with backdrop filters off on glass it lost it, and Chromium then moved the
      sticky dock on the main thread: a fast fling carried it up with the
@@ -433,6 +428,11 @@ html[data-tern-glass] {
     will-change: transform;
   }
 
+  /* The fade masks the transcript column; a mask hides everything outside its
+     box, which cut wide blocks (code, diagrams) that bb lets reach past the
+     column. Unclipped and five columns wide, one gradient covers them and
+     only fades downward; tiled sideways instead, its seams drew dark lines
+     down the column's edges. */
   & [data-tern-dock-fade] {
     mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 56px), transparent var(--tern-fade-y));
     mask-clip: no-clip;
