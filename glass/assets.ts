@@ -43,9 +43,15 @@ function glassify(win) {
   win.setBackgroundColor = () => {};
   // Chromium drops a covered or hidden window's rendering and repaints it on
   // return, which flashes the window non-transparent for a moment after
-  // switching back to bb. Keep it rendered while out of sight.
-  win.webContents.setBackgroundThrottling(false);
-  win.webContents.on('dom-ready', () => markPage(win.webContents));
+  // switching back to bb. Keep it rendered while out of sight. Applied again on
+  // every page load: a page that loads while the window is hidden only wakes
+  // when the setting is applied to it.
+  const keepRendered = () => win.webContents.setBackgroundThrottling(false);
+  keepRendered();
+  win.webContents.on('dom-ready', () => {
+    keepRendered();
+    markPage(win.webContents);
+  });
   if (!win.webContents.isLoading()) markPage(win.webContents);
   log('glass on window ' + win.id);
 }
