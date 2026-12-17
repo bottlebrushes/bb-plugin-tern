@@ -383,8 +383,9 @@ html.dark,
 }
 
 /* On a glass window the blur stack would come out as a dark band (see
-   shell/dock-fade.ts); the transcript fades out instead, from 32px above the
-   dock to the composer's top edge, so the panel itself shows beneath. */
+   shell/dock-fade.ts); the transcript fades out instead, over the 56px above
+   the dock, so the panel itself shows beneath. It is gone by the dock's top
+   edge: the dock's cards (plan, uncommitted files) are translucent on glass. */
 html[data-tern-glass] {
   & [data-scroll-footer]::before,
   & [data-scroll-footer]::after,
@@ -394,7 +395,7 @@ html[data-tern-glass] {
   }
 
   & [data-tern-dock-fade] {
-    mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 32px), transparent calc(var(--tern-fade-y) + 40px));
+    mask-image: linear-gradient(to bottom, #000 calc(var(--tern-fade-y) - 56px), transparent var(--tern-fade-y));
   }
 }
 
