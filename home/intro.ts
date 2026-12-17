@@ -7,8 +7,8 @@
 //   lockup and every other dot drops out, shuffled (1.03s).
 // - band: low braille hills over the horizon, crests half violet, drifting
 //   on a 0.1s-step clock; fades in from 0.68s.
-// - mark: the lockup logo as flickering braille dots over a dim fill; fades
-//   in from 0.6s.
+// - mark: the lockup logo as flickering braille dots over a dim fill, in bb's
+//   own white-to-grey; fades in from 0.6s.
 //
 // plus the horizon line and haze Tern draws through the composer's middle.
 // The shader functions keep Tern's names (oi_*) and constants; the one change
@@ -53,6 +53,7 @@ uniform float uClear, uSky;
 uniform vec3 uLand;      // the lockup mark's middle (px from the horizon, y up) and its tile's width
 uniform float uLineA, uLineScale, uSweep;
 uniform vec3 uInk, uC0, uC1, uC2, uC3, uHi;
+uniform vec3 uMarkLo;    // bb's mark runs from the ink at its top left to this at its bottom right
 uniform sampler2D uSdf;  // the mark's signed distance in units, over the viewBox
 out vec4 outColor;
 
@@ -108,11 +109,12 @@ float bb_sd(vec2 u) {
 }
 float oi_mark_sd(OiFrame f, vec2 q) { return bb_sd(oi_unit(f, q)) * f.ms; }
 float oi_mark_in(OiFrame f, vec2 q) { return bb_sd(oi_unit(f, q)) < 0.0 ? 1.0 : 0.0; }
+// bb's mark keeps its own colouring, white to soft grey from its top left,
+// where omp's runs through omp's hues.
 vec3 oi_mark_color(OiFrame f, vec2 q) {
   vec2 u = oi_unit(f, q);
   float g = oi_sat(((u.x - MARK_BOX.x) / MARK_BOX.z + (u.y - MARK_BOX.y) / MARK_BOX.w) * 0.5);
-  if (g < 0.5) return mix(uC0, uC1, g * 2.0);
-  return mix(uC1, uC2, g * 2.0 - 1.0);
+  return mix(uInk, uMarkLo, g);
 }
 float oi_cover(float d, float px) { return oi_sat(0.5 - d / px); }
 
@@ -449,7 +451,7 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     burstT: u("uBurstT"), burstA: u("uBurstA"), bandT: u("uBandT"), bandA: u("uBandA"), markT: u("uMarkT"),
     markA: u("uMarkA"), clear: u("uClear"), sky: u("uSky"), land: u("uLand"), lineA: u("uLineA"),
     lineScale: u("uLineScale"), sweep: u("uSweep"), ink: u("uInk"), c0: u("uC0"), c1: u("uC1"), c2: u("uC2"),
-    c3: u("uC3"), hi: u("uHi"), sdf: u("uSdf"),
+    c3: u("uC3"), hi: u("uHi"), markLo: u("uMarkLo"), sdf: u("uSdf"),
   };
   gl.uniform1i(loc.sdf, 0);
   gl.uniform3fv(loc.c0, OMP[0] ?? [1, 1, 1]);
@@ -527,6 +529,7 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     const style = getComputedStyle(canvas);
     gl.uniform3fv(loc.ink, parseRgb(style.getPropertyValue("--tern-t1").trim(), [0.93, 0.93, 0.93]));
     gl.uniform3fv(loc.hi, parseRgb(style.getPropertyValue("--tern-accent").trim(), [0.35, 0.55, 1]));
+    gl.uniform3fv(loc.markLo, parseRgb(style.getPropertyValue("--tern-t2").trim(), [0.63, 0.63, 0.63]));
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 

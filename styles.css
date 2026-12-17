@@ -447,7 +447,7 @@ html[data-tern-glass] {
 
 [id="plugin-homepage:tern:welcome"] {
   order: -1;
-  margin: 0 0 28px !important;
+  margin: 0 0 56px !important;
 
   & > h2 {
     position: absolute;
@@ -467,7 +467,7 @@ html[data-tern-glass] {
 /* The lockup logo's place: home/intro.ts draws bb's mark here in dots, at
    the logo's own proportions (its 507×405 viewBox). */
 .tern-welcome-tile {
-  width: 120px;
+  width: 170px;
   aspect-ratio: 507 / 405;
 }
 
