@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-tern",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "type": "module",
   "keywords": [
     "bb-plugin",
@@ -49,7 +49,8 @@
       "./screenshots/diff.jpg",
       "./screenshots/menus.jpg",
       "./screenshots/blocks.png",
-      "./screenshots/charts.png"
+      "./screenshots/charts.png",
+      "./screenshots/interactive.png"
     ]
   },
   "dependencies": {

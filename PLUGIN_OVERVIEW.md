@@ -28,6 +28,7 @@ The plugin teaches every agent a small set of blocks, and bb draws them:
 - **Callouts** for notes, tips, warnings and insights; **cards**, **columns** and **tabs**; folded **details**; file **trees**.
 - **Charts under tables**: bars, grouped bars, lines over time and before → after.
 - **SVG figures** colored by your theme.
+- **Interactive figures**, when the answer depends on something you'd want to vary: a small page with sliders, toggles or a clickable diagram, run in a sandbox that can't reach the network, bb or your data. Flip to its source any time.
 
 Agents use them only where they fit, and plain prose everywhere else. Turn the guide off with the "Teach agents Tern blocks" setting.
 

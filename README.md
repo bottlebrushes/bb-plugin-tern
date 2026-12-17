@@ -11,6 +11,8 @@ Tern's look and Tern-style rich replies for bb.
 
 ![A chart under a table and an SVG figure](screenshots/charts.png)
 
+![An interactive figure: a slider redraws the chart inside a sandbox that blocks network, bb's DOM and cookies](screenshots/interactive.png)
+
 - **Tern theme** — Settings → Appearance → Tern (`plugin:tern:tern`): Tern's near-black panels, blue accent, Geist type.
 - **Window glass (macOS)** — the host entry keeps `~/.config/bb-glass` and `~/Applications/bb Glass.app` current on connected Macs that have the bb desktop app. Open bb from **bb Glass** (or a Dock tile pointing at it) for the see-through window. bb only makes windows transparent on Linux, so the launcher starts bb with a one-shot localhost inspector, loads `glass.cjs`, and closes the inspector. The glass is Tern's "Clear" material: the window server blurs what is behind the window (radius 56, via the small native module in `glass/native`, rebuilt with `glass/native/build.sh`), and the stylesheet paints Tern's own translucent page and panel fills over it, matched to Tern's window pixel for pixel.
 - **Tile navigation** — Settings → Appearance → Navigation → *Tern tiles*: New thread, Search and More as three large icon tiles in one row above the thread list; More holds every other destination.
@@ -18,6 +20,7 @@ Tern's look and Tern-style rich replies for bb.
   - ` ````tern ` fences holding omp's `:::` blocks: `note` `tip` `important` `warning` `caution` `insight`, `details`, `tabs`/`tab`, `columns`/`column`, `cards`/`card`, `steps`, `stats`, `tree`.
   - ` ```chart ` fences: a Markdown table, shown as a table with a chart underneath (bars, grouped bars, small multiples, lines over time, before → after).
   - ` ```svg ` fences: static SVG themed through `var(--fg)`, `--muted`, `--accent`, `--c1…--c6`, shown as an image (no script, no network).
+  - ` ```interactive ` fences: a self-contained page (inline CSS and JS) in an iframe sandboxed to `allow-scripts` only, with a content security policy that refuses every request, so it can't reach the network, bb's DOM, cookies or storage. It gets the same theme variables as SVG figures and grows to fit its content (up to 1,200px); a Source toggle shows the code. Agents are told to use it when the answer depends on something the reader would want to vary, and never to rebuild what bb already shows.
 
 Settings (`bb plugin config tern`): `teachAgents` (instructions on/off), `windowGlass` (Mac file sync on/off).
 
