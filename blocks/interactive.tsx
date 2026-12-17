@@ -27,7 +27,8 @@ function pageFor(code: string, dark: boolean): string {
     `<meta charset="utf-8">`,
     `<meta http-equiv="Content-Security-Policy" content="${CSP}">`,
     `<style>:root { ${variables} color-scheme: ${dark ? "dark" : "light"}; }
-html, body { margin: 0; background: transparent; color: var(--fg); font: 14px/1.5 Geist, -apple-system, system-ui, sans-serif; }</style>`,
+html, body { margin: 0; background: transparent; color: var(--fg); font: 14px/1.5 Geist, -apple-system, system-ui, sans-serif; }
+body { padding: 12px 14px; }</style>`,
     `<script>${RESIZE_SCRIPT}</script>`,
   ].join("");
   // The policy must come first, so it applies to every script and style the author wrote.
