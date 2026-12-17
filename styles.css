@@ -190,7 +190,76 @@ html.dark,
      through faintly. Without a backdrop blur (see above), less would leave the
      text underneath readable through the menu. */
   html[data-tern-glass] :is(.bg-popover, [role="menu"], [role="listbox"]) {
-    background-color: rgb(from var(--popover) r g b / 0.94) !important;
+    background-color: rgb(from var(--tern-pop-fill) r g b / 0.94) !important;
+  }
+}
+
+/* ------------------------------------------------------------------ menus */
+/* Every dropdown, context menu, select and popover in bb (and in plugins built
+   on bb's components) is a .bg-popover panel of menuitem/option rows. They take
+   Tern's .pop: 12px corners, 5px padding, its fill, no border but a hairline
+   edge and a soft shadow; rows 24px tall in 13px type with 6px corners and a
+   6% hover fill; separators inset 9px. Values from Tern 0.9.58's stylesheet. */
+:root {
+  --tern-pop-fill: #f5f5f4;
+  --tern-pop-line: rgb(24 26 44 / 0.06);
+  --tern-pop-hover: rgb(24 26 44 / 0.06);
+  --tern-pop-shadow:
+    0 0 0 0.5px rgb(0 0 0 / 0.17), 0 1px 2px rgb(0 0 0 / 0.015), 0 3px 8px rgb(0 0 0 / 0.025),
+    0 8px 21px -7px rgb(0 0 0 / 0.09);
+}
+
+.dark {
+  --tern-pop-fill: #232326;
+  --tern-pop-line: rgb(255 255 255 / 0.07);
+  --tern-pop-hover: rgb(255 255 255 / 0.06);
+  /* Tern's dark edge is black; the inner line keeps the panel's outline
+     against dark content, where a black edge disappears. */
+  --tern-pop-shadow:
+    inset 0 0 0 1px var(--tern-pop-line), 0 0 0 0.5px rgb(0 0 0 / 0.6), 0 1px 2px rgb(0 0 0 / 0.35),
+    0 3px 8px rgb(0 0 0 / 0.3), 0 8px 21px -7px rgb(0 0 0 / 0.55);
+}
+
+.bg-popover:is([role="menu"], [role="listbox"], [role="dialog"]) {
+  border-color: transparent !important;
+  border-radius: 12px !important;
+  background-color: var(--tern-pop-fill);
+  box-shadow: var(--tern-pop-shadow) !important;
+}
+
+/* Popovers with their own header and footer (the project picker) keep them
+   inside the rounder corners. */
+.bg-popover[role="dialog"] {
+  overflow: hidden;
+}
+
+.bg-popover:is([role="menu"], [role="listbox"]) {
+  min-width: 180px;
+  padding: 5px !important;
+
+  & :is([role="menuitem"], [role="menuitemcheckbox"], [role="menuitemradio"], [role="option"]) {
+    min-height: 24px;
+    padding-block: 4px !important;
+    border-radius: 6px !important;
+    gap: 6px;
+    font-size: 13px !important;
+    line-height: 16px !important;
+
+    &:is([data-highlighted], :hover, :focus-visible) {
+      background-color: var(--tern-pop-hover) !important;
+    }
+  }
+
+  /* Plain rows get Tern's side padding; check and radio rows keep bb's,
+     which leaves room for the mark. */
+  & [role="menuitem"] {
+    padding-inline: 9px !important;
+  }
+
+  & [role="separator"] {
+    height: 1px;
+    margin: 5px 9px !important;
+    background-color: var(--tern-pop-line) !important;
   }
 }
 
