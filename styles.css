@@ -450,8 +450,10 @@ html[data-tern-glass] {
 
 /* bb's "updates available" button wore the same grey fill as a selected
    control. It reads as a notice instead: the footer's grey icon, no fill, and
-   a dot in Tern's update color (the cyan of its "Restart to update"). */
-[data-testid="sidebar-update-button"] {
+   a dot in Tern's update color (the cyan of its "Restart to update").
+   bb gives it bg-sidebar-accent, which the glass sidebar fills; the doubled
+   :root outranks that rule so the button stays unfilled. */
+:root:root [data-sidebar] [data-testid="sidebar-update-button"] {
   --tern-update: rgb(8 145 178);
   position: relative;
   background: transparent !important;
@@ -474,7 +476,7 @@ html[data-tern-glass] {
   }
 }
 
-.dark [data-testid="sidebar-update-button"] {
+:root:root.dark [data-sidebar] [data-testid="sidebar-update-button"] {
   --tern-update: rgb(63 211 255);
 }
 
