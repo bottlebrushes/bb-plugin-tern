@@ -41,6 +41,10 @@ function glassify(win) {
   if (error !== 0) log('blur on window ' + win.id + ' failed: CGError ' + error);
   // bb repaints the window background from the page's theme-color; keep it clear.
   win.setBackgroundColor = () => {};
+  // Chromium drops a covered or hidden window's rendering and repaints it on
+  // return, which flashes the window non-transparent for a moment after
+  // switching back to bb. Keep it rendered while out of sight.
+  win.webContents.setBackgroundThrottling(false);
   win.webContents.on('dom-ready', () => markPage(win.webContents));
   if (!win.webContents.isLoading()) markPage(win.webContents);
   log('glass on window ' + win.id);
