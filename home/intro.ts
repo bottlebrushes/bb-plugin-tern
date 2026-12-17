@@ -547,12 +547,19 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     if (!still.matches) frame = requestAnimationFrame(tick);
   }
 
-  function open() {
-    opened = performance.now();
-    clock = 0;
-    lastTick = opened;
-    lastStep = -1;
-    if (still.matches) draw(opened);
+  // The intro plays once per New thread screen, the first time it is seen.
+  // Leaving the window or the screen and coming back resumes the hills where
+  // they were.
+  let played = false;
+  function resume() {
+    lastTick = performance.now();
+    if (!played) {
+      played = true;
+      opened = lastTick;
+      clock = 0;
+      lastStep = -1;
+    }
+    if (still.matches) draw(lastTick);
     else if (frame === 0) frame = requestAnimationFrame(tick);
   }
 
@@ -560,16 +567,12 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     const now = entry?.isIntersecting ?? false;
     if (now && !visible) {
       visible = true;
-      open();
+      resume();
     } else if (!now) {
       visible = false;
     }
   });
   observer.observe(tile);
-  const onVisibility = () => {
-    if (document.visibilityState === "visible" && visible) open();
-  };
-  document.addEventListener("visibilitychange", onVisibility);
   const redraw = () => {
     if (visible) draw(performance.now());
   };
@@ -581,7 +584,6 @@ export function mountIntro(canvas: HTMLCanvasElement, tile: HTMLElement): () => 
     cancelAnimationFrame(frame);
     observer.disconnect();
     themeObserver.disconnect();
-    document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("resize", redraw);
     gl.deleteTexture(texture);
     gl.deleteBuffer(buffer);

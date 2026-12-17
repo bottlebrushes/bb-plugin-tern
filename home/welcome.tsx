@@ -1,7 +1,7 @@
 // The New thread screen's welcome, ported from Tern's omp welcome intro: bb's
 // mark as the lockup logo over the composer, and Tern's burst, hills and
-// horizon around it (home/intro.ts). The intro replays whenever the screen
-// comes back into view.
+// horizon around it (home/intro.ts). The intro plays once each time the New
+// thread screen opens.
 import { useEffect, useRef, type ReactElement } from "react";
 import { mountIntro } from "./intro";
 
