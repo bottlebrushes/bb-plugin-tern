@@ -2,8 +2,28 @@
 // uncertainty bands), bar, donut and sparkline, drawn as SVG in Tern's figure palette
 // like ```chart. A compact line or bar chart is a thumbnail for Row media and small
 // multiples: an L-shaped axis and only the first and last x labels.
-import type { ReactElement } from "react";
+import { useCallback, useRef, useState, type ReactElement } from "react";
 import { format as formatUnit, niceMax } from "../chart";
+
+/**
+ * The element's width in CSS pixels, so a full-size chart draws at the size it shows:
+ * a chart in a narrow Grid column keeps 11px labels instead of shrinking a 720-wide one.
+ */
+export function useWidth(): [(el: HTMLElement | null) => void, number | undefined] {
+  const [width, setWidth] = useState<number>();
+  const observer = useRef<ResizeObserver | null>(null);
+  const ref = useCallback((el: HTMLElement | null) => {
+    observer.current?.disconnect();
+    observer.current = null;
+    if (!el) return;
+    observer.current = new ResizeObserver(([entry]) => setWidth(Math.round(entry.contentRect.width)));
+    observer.current.observe(el);
+  }, []);
+  return [ref, width];
+}
+
+/** Drawing width: compact charts are fixed thumbnails; full ones follow their container. */
+const drawWidth = (compact: boolean | undefined, width: number | undefined) => (compact ? 240 : Math.max(280, width ?? 720));
 
 export type Format = "number" | "percent" | "currency";
 
@@ -118,15 +138,17 @@ export function LineChart({
   labels,
   compact,
   format,
+  width,
 }: {
   series: LineSeries[];
   labels?: string[];
   compact?: boolean;
   format?: Format;
+  width?: number;
 }): ReactElement | null {
   const count = Math.max(0, ...series.map((s) => s.values.length));
   if (count === 0) return null;
-  const W = compact ? 240 : 720;
+  const W = drawWidth(compact, width);
   const H = compact ? 124 : 240;
   const legend = !compact && series.length > 1 ? 22 : 0;
   const top = (compact ? 8 : 12) + legend;
@@ -208,12 +230,14 @@ export function BarChart({
   vertical,
   compact,
   format,
+  width,
 }: {
   labels: string[];
   series: { name: string; values: unknown[] }[];
   vertical?: boolean;
   compact?: boolean;
   format?: Format;
+  width?: number;
 }): ReactElement | null {
   if (labels.length === 0 || series.length === 0) return null;
   const values = series.flatMap((s) => s.values.filter(finite));
@@ -221,7 +245,7 @@ export function BarChart({
   const hi = niceMax(Math.max(0, ...values));
   const span = hi - lo || 1;
   if (vertical || compact) {
-    const W = compact ? 240 : 720;
+    const W = drawWidth(compact, width);
     const H = compact ? 124 : 260;
     const legend = !compact && series.length > 1 ? 22 : 0;
     const top = (compact ? 8 : 12) + legend;
@@ -268,8 +292,8 @@ export function BarChart({
       </svg>
     );
   }
-  const W = 720;
-  const lw = Math.min(220, Math.max(60, Math.max(...labels.map((l) => l.length)) * 7.2 + 8));
+  const W = drawWidth(false, width);
+  const lw = Math.min(W * 0.3, 220, Math.max(60, Math.max(...labels.map((l) => l.length)) * 7.2 + 8));
   const plotW = W - 24 - lw - 64;
   const bar = series.length > 1 ? 10 : 14;
   const rowH = bar * series.length + 10;

@@ -17,7 +17,7 @@ import {
   type ParseResult,
 } from "@openuidev/react-lang";
 import { Glyph } from "../glyphs";
-import { BarChart, Donut, LineChart, Sparkline, formatValue, type Format } from "./charts";
+import { BarChart, Donut, LineChart, Sparkline, formatValue, useWidth, type Format } from "./charts";
 import { ROOT, catalog, componentGroups } from "./schema";
 
 // The renderer receives props already validated against the catalog's schemas.
@@ -144,12 +144,14 @@ const renderers: Record<string, R> = {
   },
   LineChart: ({ props }) => (
     <Figure title={props.title} compact={props.compact}>
-      <LineChart series={arr(props.series) as never} labels={arr(props.labels).map(str)} compact={props.compact} format={props.format} />
+      {(width) => <LineChart series={arr(props.series) as never} labels={arr(props.labels).map(str)} compact={props.compact} format={props.format} width={width} />}
     </Figure>
   ),
   BarChart: ({ props }) => (
     <Figure title={props.title} compact={props.compact}>
-      <BarChart labels={arr(props.labels).map(str)} series={arr(props.series) as never} vertical={props.vertical} compact={props.compact} format={props.format} />
+      {(width) => (
+        <BarChart labels={arr(props.labels).map(str)} series={arr(props.series) as never} vertical={props.vertical} compact={props.compact} format={props.format} width={width} />
+      )}
     </Figure>
   ),
   Donut: ({ props }) => <Donut segments={arr(props.segments) as never} center={props.center} />,
@@ -160,11 +162,12 @@ const renderers: Record<string, R> = {
   Button: ({ props }) => <ButtonControl {...props} />,
 };
 
-function Figure({ title, compact, children }: { title?: string; compact?: boolean; children: ReactNode }) {
+function Figure({ title, compact, children }: { title?: string; compact?: boolean; children: (width: number | undefined) => ReactNode }) {
+  const [ref, width] = useWidth();
   return (
-    <figure className="tou-figure" data-compact={compact ? "" : undefined}>
+    <figure ref={ref} className="tou-figure" data-compact={compact ? "" : undefined}>
       {title ? <figcaption>{title}</figcaption> : null}
-      {children}
+      {children(width)}
     </figure>
   );
 }

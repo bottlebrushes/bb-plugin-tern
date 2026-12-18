@@ -3,7 +3,7 @@
   "sdkVersion": "0.6.255",
   "artifactFormatVersion": 2,
   "pluginId": "tern",
-  "pluginVersion": "0.5.0",
+  "pluginVersion": "0.5.1",
   "builtWith": {
     "bbVersion": "0.52.0",
     "pluginSdkVersion": "0.6.255"
@@ -19,8 +19,8 @@
     "tailwindMerge"
   ],
   "chunks": [
-    "chunks/chunk-3NUKMNLU.js",
-    "chunks/chunk-HK3Y7WW4.js"
+    "chunks/chunk-HK3Y7WW4.js",
+    "chunks/chunk-TGDYNYW6.js"
   ],
   "entryChunks": [
     "chunks/chunk-HK3Y7WW4.js"
