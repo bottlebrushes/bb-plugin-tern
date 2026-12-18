@@ -8,8 +8,6 @@ Tern's look and Tern-style rich replies for bb.
 
 ![A reply with stat tiles and a step list, on glass](screenshots/hero.jpg)
 
-![An openui block: a stats strip, rows that each pair a compact chart with a note, and a traffic slider that recomputes the projected stats](screenshots/openui.jpg)
-
 | | |
 |---|---|
 | ![A striped table card above a dumbbell chart](screenshots/tables.jpg) | ![A state diagram beside a see-through terminal](screenshots/checkout.jpg) |
@@ -26,8 +24,7 @@ Tern's look and Tern-style rich replies for bb.
   - ` ````tern ` fences holding omp's `:::` blocks: `note` `tip` `important` `warning` `caution` `insight`, `details`, `tabs`/`tab`, `columns`/`column`, `cards`/`card`, `steps`, `stats`, `tree`.
   - ` ```chart ` fences: a Markdown table, shown as a table with a chart underneath (bars, grouped bars, small multiples, lines over time, before → after).
   - ` ```svg ` fences: static SVG themed through `var(--fg)`, `--muted`, `--accent`, `--c1…--c6`, shown as an image (no script, no network).
-  - ` ```openui ` fences: [OpenUI Lang](https://www.openui.com/docs/openui-lang) programs, rendered as they stream by OpenUI's runtime (`@openuidev/react-lang`) with Tern's own components — the same split ChatGPT's Intelligent UI uses: the model composes, the app owns the look. The catalog (`blocks/openui/schema.ts`) has layouts (Stack, Card, Grid, Rows/Row), content (Heading, Text, Stat, Badge, Callout, Table, Progress), charts (LineChart with uncertainty bands and dashed baselines, BarChart, Donut, Sparkline; `compact` makes thumbnails for rows and small multiples), controls bound to `$variables` (Slider, Toggle, Choice) and Button, plus `@Format` for display numbers. Interactions run in the browser; `@ToAssistant` sends the reader's pick to the thread as their next message, and control positions survive scrolling. The runtime is a dynamic import, so bb fetches it only when a reply holds a block. The agent's guide is the `openui` skill (`skills/openui/SKILL.md`), generated from the catalog by `npm run skill:openui`; thread instructions only point at it.
-  - ` ```interactive ` fences: a self-contained page (inline CSS and JS) in an iframe sandboxed to `allow-scripts` only, with a content security policy that refuses every request, so it can't reach the network, bb's DOM, cookies or storage. It gets the same theme variables as SVG figures and grows to fit its content (up to 1,200px); a Source toggle shows the code. Agents are told to use it for what no openui component can draw, and never to rebuild what bb already shows.
+  - ` ```interactive ` fences: a self-contained page (inline CSS and JS) in an iframe sandboxed to `allow-scripts` only, with a content security policy that refuses every request, so it can't reach the network, bb's DOM, cookies or storage. It gets the same theme variables as SVG figures and grows to fit its content (up to 1,200px); a Source toggle shows the code. Agents are told to use it when the answer depends on something the reader would want to vary, and never to rebuild what bb already shows.
 
 Settings (`bb plugin config tern`): `teachAgents` (instructions on/off), `windowGlass` (Mac file sync on/off).
 
@@ -36,7 +33,6 @@ Settings (`bb plugin config tern`): `teachAgents` (instructions on/off), `window
 ```sh
 npm install
 npx tsc -p .
-npm run skill:openui   # after changing blocks/openui/schema.ts: regenerates the agents' openui guide
 bb plugin build        # writes dist/, which is committed so git installs need no npm
 ```
 

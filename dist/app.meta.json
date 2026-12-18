@@ -1,9 +1,9 @@
 {
   "sdkMajor": 0,
   "sdkVersion": "0.6.255",
-  "artifactFormatVersion": 2,
+  "artifactFormatVersion": 1,
   "pluginId": "tern",
-  "pluginVersion": "0.5.4",
+  "pluginVersion": "0.5.5",
   "builtWith": {
     "bbVersion": "0.52.0",
     "pluginSdkVersion": "0.6.255"
@@ -17,13 +17,5 @@
     "react",
     "reactDom",
     "tailwindMerge"
-  ],
-  "chunks": [
-    "chunks/chunk-EKHRKHOD.js",
-    "chunks/chunk-HK3Y7WW4.js"
-  ],
-  "entryChunks": [
-    "chunks/chunk-HK3Y7WW4.js"
-  ],
-  "chunkRuntimeSlots": []
+  ]
 }

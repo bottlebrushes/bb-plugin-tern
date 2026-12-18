@@ -10,7 +10,6 @@
 import { definePluginApp } from "@get-bb/plugin-sdk/app";
 import { ChartFence, SvgFence, TernFence } from "./blocks/fences";
 import { InteractiveFence } from "./blocks/interactive";
-import { OpenUIFence } from "./blocks/openui/fence";
 import { InlineAttachmentTokens } from "./composer/inline-attachments";
 import { Welcome } from "./home/welcome";
 import { NavTiles } from "./nav/tiles";
@@ -57,5 +56,4 @@ export default definePluginApp((app) => {
   app.slots.experimental_codeFenceRenderer({ id: "chart", languages: ["chart"], component: ChartFence });
   app.slots.experimental_codeFenceRenderer({ id: "svg", languages: ["svg"], component: SvgFence });
   app.slots.experimental_codeFenceRenderer({ id: "interactive", languages: ["interactive"], component: InteractiveFence });
-  app.slots.experimental_codeFenceRenderer({ id: "openui", languages: ["openui"], component: OpenUIFence });
 });
