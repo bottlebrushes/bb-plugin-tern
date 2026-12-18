@@ -130,14 +130,14 @@ const SMALL = 11;
 const PAD = 12;
 const color = (i: number) => `var(--tern-c${(i % 6) + 1})`;
 
-function format(n: number, unit: string): string {
+export function format(n: number, unit: string): string {
   const abs = Math.abs(n);
   const text =
     abs >= 1e9 ? `${+(n / 1e9).toFixed(1)}B` : abs >= 1e6 ? `${+(n / 1e6).toFixed(1)}M` : abs >= 1e4 ? `${+(n / 1e3).toFixed(1)}k` : `${+n.toFixed(abs < 10 ? 2 : 1)}`;
   return unit === "%" ? `${text}%` : unit ? `${text} ${unit}` : text;
 }
 
-function niceMax(max: number): number {
+export function niceMax(max: number): number {
   if (max <= 0) return 1;
   const step = 10 ** Math.floor(Math.log10(max));
   for (const m of [1, 2, 2.5, 5, 10]) if (m * step >= max) return m * step;
