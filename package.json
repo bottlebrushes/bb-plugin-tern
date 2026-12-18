@@ -1,6 +1,6 @@
 {
   "name": "bb-plugin-tern",
-  "version": "0.5.3",
+  "version": "0.5.4",
   "type": "module",
   "keywords": [
     "bb-plugin",
@@ -8,9 +8,9 @@
     "dark-mode",
     "glass",
     "macos",
+    "generative-ui",
     "charts",
     "callouts",
-    "dashboards",
     "navigation",
     "terminal",
     "omp"
@@ -21,7 +21,7 @@
   },
   "bb": {
     "name": "Tern",
-    "description": "Tern's look for bb: a near-black theme, see-through glass on macOS, tile navigation, and agent replies with stat tiles, step lists, callouts and charts.",
+    "description": "Tern's look for bb: a near-black theme, see-through glass on macOS, tile navigation, and agent replies with live generative UI, stat tiles, callouts and charts.",
     "branding": {
       "icon": "./assets/icon.svg"
     },
@@ -49,9 +49,9 @@
       "./screenshots/welcome-intro.webp",
       "./screenshots/welcome.jpg",
       "./screenshots/hero.jpg",
+      "./screenshots/openui.jpg",
       "./screenshots/tables.jpg",
-      "./screenshots/checkout.jpg",
-      "./screenshots/menus.jpg"
+      "./screenshots/checkout.jpg"
     ]
   },
   "dependencies": {

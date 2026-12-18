@@ -30,9 +30,15 @@ The plugin teaches every agent a small set of blocks, and bb draws them:
 - **Callouts** for notes, tips, warnings and insights; **cards**, **columns** and **tabs**; folded **details**; file **trees**.
 - **Charts under tables**: bars, grouped bars, lines over time and before → after.
 - **SVG figures** colored by your theme.
-- **Interactive figures**, when the answer depends on something you'd want to vary: a small page with sliders, toggles or a clickable diagram, run in a sandbox that can't reach the network, bb or your data. Flip to its source any time.
+- **Interactive figures** for anything those can't draw: a small page run in a sandbox that can't reach the network, bb or your data. Flip to its source any time.
 
 Agents use them only where they fit, and plain prose everywhere else. Turn the guide off with the "Teach agents Tern blocks" setting.
+
+## Generative UI, in your theme
+
+Agents can compose a live interface right in the reply, the way ChatGPT's Intelligent UI does: a strip of stats, a list where each item gets its own small chart, line charts with uncertainty bands and dashed targets, bars, donuts and sparklines, and sliders, toggles and choices that recompute the numbers and charts as you move them. Buttons send your pick back to the agent as your next message.
+
+It is built on the open [OpenUI](https://www.openui.com) language: the agent writes a short OpenUI program, and Tern draws every part with its own components, so it always matches your theme. It renders as the reply streams, works offline, and loads only when a reply uses it.
 
 ## Small touches
 
