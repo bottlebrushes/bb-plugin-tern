@@ -2,14 +2,17 @@
 
 Tern's look and Tern-style rich replies for bb.
 
-![bb with Tern's glass over the macOS wallpaper: tile navigation, a reply with stat tiles and a step list](screenshots/hero.jpg)
+![The New thread intro: a print head sweeps the pane, printing dotted hills and the bb mark, which lands over the composer](screenshots/welcome-intro.webp)
+
+![The New thread screen on Tern's glass over the macOS wallpaper: the bb mark above the composer, hills drifting on the horizon](screenshots/welcome.jpg)
+
+![A reply with stat tiles and a step list, on glass](screenshots/hero.jpg)
 
 | | |
 |---|---|
-| ![A state diagram beside a see-through terminal](screenshots/checkout.jpg) | ![A step list beside the diff panel, both on glass](screenshots/diff.jpg) |
-| ![Tern-style menu over a gantt chart](screenshots/menus.jpg) | ![Stat tiles, steps and a callout](screenshots/blocks.png) |
-
-![A chart under a table and an SVG figure](screenshots/charts.png)
+| ![A striped table card above a dumbbell chart](screenshots/tables.jpg) | ![A state diagram beside a see-through terminal](screenshots/checkout.jpg) |
+| ![A step list beside the diff panel, both on glass](screenshots/diff.jpg) | ![Tern-style menu over a gantt chart](screenshots/menus.jpg) |
+| ![Stat tiles, steps and a callout](screenshots/blocks.png) | |
 
 ![An interactive figure: a slider redraws the chart inside a sandbox that blocks network, bb's DOM and cookies](screenshots/interactive.png)
 
