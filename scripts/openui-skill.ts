@@ -40,7 +40,7 @@ c2 = Sparkline([380, 376, 390, 190, 185, 181], "success")
 $seats = 12
 plan = Card([seats, cost], "Team plan")
 seats = Slider("seats", $seats, 1, 100, 1, "Seats")
-cost = Stat("Monthly cost", "$" + $seats * 18, null, "accent")
+cost = Stat("Monthly cost", @Format($seats * 18, "currency"), null, "accent")
 \`\`\`
 
 # OpenUI Lang reference

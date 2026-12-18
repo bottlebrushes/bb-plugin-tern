@@ -3,7 +3,7 @@
 // entry with a Tern-styled React renderer (library.tsx). No React here, so the
 // server can import it. Positional arguments map to props in key order, so the order
 // of each z.object is part of the language: append new props, never reorder.
-import { action, createLibrary, defineComponent, markReactive } from "@openuidev/lang-core";
+import { action, createLibrary, defineComponent, defineFunction, markReactive } from "@openuidev/lang-core";
 import { z } from "zod/v4";
 
 /** Marks a prop bindable to a $variable (react-lang's reactive(), which lives there, not in lang-core). */
@@ -203,6 +203,25 @@ export const catalog = [
   Slider, Toggle, Choice, Button,
 ];
 
+/** @Format(value, format?, decimals?): numbers as the reader reads them ("$8,208", "45.3%", "1,284"). */
+const Format = defineFunction({
+  name: "Format",
+  description:
+    'A number as display text with thousands separators: "currency" → "$8,208", "percent" (value already in percent) → "45.3%", "number" (default) → "1,284". decimals fixes the decimal places.',
+  params: z.object({ value: z.number(), format: format.optional(), decimals: z.number().optional() }),
+  returns: z.string(),
+  fn: ({ value, format, decimals }) => {
+    // Money: whole dollars from $100 up, cents below; other numbers: up to 2 places.
+    const places = decimals ?? (format === "currency" ? (Math.abs(value) >= 100 ? 0 : 2) : undefined);
+    const digits = places === undefined ? { maximumFractionDigits: 2 } : { minimumFractionDigits: places, maximumFractionDigits: places };
+    const text = Math.abs(value).toLocaleString("en-US", digits);
+    const sign = value < 0 ? "−" : "";
+    return format === "currency" ? `${sign}$${text}` : format === "percent" ? `${sign}${text}%` : `${sign}${text}`;
+  },
+});
+
+export const functions = [Format];
+
 export const ROOT = "Stack";
 
 export const componentGroups = [
@@ -213,4 +232,4 @@ export const componentGroups = [
 ];
 
 /** The schema-only library the server writes the agent's guide from. */
-export const promptLibrary = createLibrary({ components: catalog, componentGroups, root: ROOT });
+export const promptLibrary = createLibrary({ components: catalog, componentGroups, functions, root: ROOT });

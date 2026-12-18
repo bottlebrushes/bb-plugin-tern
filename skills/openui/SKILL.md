@@ -26,7 +26,7 @@ c2 = Sparkline([380, 376, 390, 190, 185, 181], "success")
 $seats = 12
 plan = Card([seats, cost], "Team plan")
 seats = Slider("seats", $seats, 1, 100, 1, "Seats")
-cost = Stat("Monthly cost", "$" + $seats * 18, null, "accent")
+cost = Stat("Monthly cost", @Format($seats * 18, "currency"), null, "accent")
 ```
 
 # OpenUI Lang reference
@@ -105,6 +105,7 @@ Use @-prefixed built-in functions (@Count, @Sum, @Avg, @Min, @Max, @Round) on da
 @Floor(number: number | number[]) → number | number[] — Round down to nearest integer
 @Ceil(number: number | number[]) → number | number[] — Round up to nearest integer
 @Each(array: any[], varName: string, template: any) — Evaluate template for each element. varName is the loop variable — use it ONLY inside the template expression (inline). Do NOT create a separate statement for the template.
+@Format(value: number, format?: "number" | "percent" | "currency", decimals?: number) → string — A number as display text with thousands separators: "currency" → "$8,208", "percent" (value already in percent) → "45.3%", "number" (default) → "1,284". decimals fixes the decimal places.
 
 Builtins compose — output of one is input to the next:
 `@Count(@Filter(data.rows, "field", "==", "val"))` for KPIs/chart values, `@Round(@Avg(data.rows.score), 1)`, `@Each(data.rows, "item", Comp(item.field))` for per-item rendering.

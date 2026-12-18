@@ -18,7 +18,7 @@ import {
 } from "@openuidev/react-lang";
 import { Glyph } from "../glyphs";
 import { BarChart, Donut, LineChart, Sparkline, formatValue, useWidth, type Format } from "./charts";
-import { ROOT, catalog, componentGroups } from "./schema";
+import { ROOT, catalog, componentGroups, functions } from "./schema";
 
 // The renderer receives props already validated against the catalog's schemas.
 // biome-ignore lint/suspicious/noExplicitAny: each renderer reads its own schema's props
@@ -240,6 +240,7 @@ function ButtonControl(props: { label: string; action?: unknown; variant?: "prim
 const library = createLibrary({
   components: catalog.map((spec) => ({ ...spec, component: renderers[spec.name] })),
   componentGroups,
+  functions,
   root: ROOT,
 });
 
