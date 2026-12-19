@@ -10,8 +10,27 @@ export function Welcome(): ReactElement {
   const field = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
-    if (!tile.current || !field.current) return;
-    return mountIntro(field.current, tile.current);
+    const canvas = field.current;
+    const logo = tile.current;
+    if (!canvas || !logo) return;
+    // Setting up WebGL (context, shaders, the mark's texture) takes 100-200 ms of main thread on a phone: start it
+    // once the New thread screen has painted and the page is idle, so it never delays the screen itself.
+    let dispose: (() => void) | undefined;
+    const start = () => {
+      dispose = mountIntro(canvas, logo);
+    };
+    if (typeof requestIdleCallback === "function") {
+      const id = requestIdleCallback(start, { timeout: 1000 });
+      return () => {
+        cancelIdleCallback(id);
+        dispose?.();
+      };
+    }
+    const id = setTimeout(start, 0);
+    return () => {
+      clearTimeout(id);
+      dispose?.();
+    };
   }, []);
 
   return (
