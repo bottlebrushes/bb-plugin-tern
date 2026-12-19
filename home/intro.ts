@@ -314,7 +314,15 @@ function edt(seed: Uint8Array, w: number, h: number): Float64Array {
 }
 
 /** bb's mark as a signed distance field over the viewBox, one texel per unit (negative inside). */
+// The mark's distance field is the same on every New thread screen; computing it (two distance transforms over the
+// whole view) took over 100 ms of main thread per screen on a phone.
+let markFieldCache: Float32Array | null = null;
 function markField(): Float32Array {
+  markFieldCache ??= computeMarkField();
+  return markFieldCache;
+}
+
+function computeMarkField(): Float32Array {
   const { w, h } = VIEW;
   const canvas = document.createElement("canvas");
   canvas.width = w;
