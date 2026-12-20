@@ -10,6 +10,7 @@ Turn on "Install window glass on Macs" and open bb from the **bb Glass** launche
 - Side panels and the terminal share the panel's glass instead of sitting on a black slab.
 - Board cards, the composer, the cards above it, menus and popovers take matching translucent fills, so nothing reads as a darker box.
 - The transcript fades out under the composer instead of piling up behind it.
+- The glass holds while a web page is open in bb's browser panel, without the window going black or leaving ghosts of earlier frames.
 
 Glass is optional and off by default. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
 
