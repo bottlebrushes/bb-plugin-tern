@@ -26,6 +26,36 @@ const state = (globalThis.__bbGlass ??= { windows: new WeakSet(), installed: fal
 
 // bb's main windows are the only ones with custom traffic-light placement (titleBarStyle hiddenInset).
 const isMainWindow = (win) => !win.isDestroyed() && !win.getParentWindow() && win.getWindowButtonPosition() != null;
+const isMainWindowOptions = (options) =>
+  options !== null &&
+  typeof options === 'object' &&
+  Object.hasOwn(options, 'titleBarStyle') &&
+  options.titleBarStyle === 'hiddenInset' &&
+  Object.hasOwn(options, 'trafficLightPosition');
+
+// Chromium fixes a window's compositor as opaque or translucent when the window
+// is created, and bb creates its windows opaque on a Mac. Clearing an opaque
+// window afterwards holds only while Core Animation shows the page layer by
+// layer; once a frame has to be flattened (an open browser tab does it), the
+// compositor draws into a buffer without alpha: the whole window turns black
+// and keeps ghosts of earlier frames. A window created transparent keeps alpha
+// in that path too. bb's main-window options never set "transparent", and
+// Electron reads window options through the prototype chain, so this accessor
+// answers true for those options alone; any other object still reads
+// undefined, and assigning the property still creates an own property.
+function createMainWindowsTransparent() {
+  Object.defineProperty(Object.prototype, 'transparent', {
+    configurable: true,
+    enumerable: false,
+    get() {
+      return isMainWindowOptions(this) ? true : undefined;
+    },
+    set(value) {
+      if (Object(this) !== this) return;
+      Object.defineProperty(this, 'transparent', { value, writable: true, enumerable: true, configurable: true });
+    },
+  });
+}
 
 function markPage(wc) {
   wc.executeJavaScript(MARK).catch((err) => log('mark: ' + err.message));
@@ -57,6 +87,7 @@ function glassify(win) {
 
 if (!state.installed) {
   state.installed = true;
+  createMainWindowsTransparent();
   app.on('browser-window-created', (_event, win) => {
     setImmediate(() => {
       if (isMainWindow(win)) glassify(win);
