@@ -22,7 +22,7 @@ export default async function plugin(bb: BbPluginApi) {
       type: "boolean",
       label: "Install window glass on Macs",
       description:
-        "Write ~/.config/bb-glass and ~/Applications/bb Glass.app on connected Macs that have the bb desktop app, and keep them current. Open bb from \"bb Glass\" to get the see-through window.",
+        "Give bb's window Tern's see-through glass on connected Macs that have the bb desktop app, however bb is opened. Installs ~/.config/bb-glass and a LaunchAgent; turning this off removes them.",
       default: false,
     },
   });
@@ -38,7 +38,11 @@ export default async function plugin(bb: BbPluginApi) {
       if (signal.aborted) return;
       if (machine.status !== "connected" || machine.os?.family !== "macos") continue;
       try {
-        const result = await host.call("syncGlass", { version: pkg.version }, { hostId: machine.id, signal });
+        const result = await host.call(
+          "syncGlass",
+          { version: pkg.version, enabled: windowGlass },
+          { hostId: machine.id, signal },
+        );
         bb.log.info(`glass on ${machine.name}: ${result.detail}`);
       } catch (error) {
         bb.log.warn(`glass on ${machine.name}: ${error instanceof Error ? error.message : String(error)}`);
@@ -46,20 +50,19 @@ export default async function plugin(bb: BbPluginApi) {
     }
   }
 
-  if (windowGlass) {
-    bb.background.service("glass-sync", {
-      async start(signal) {
-        while (!signal.aborted) {
-          await syncGlass(signal);
-          const { promise, resolve } = Promise.withResolvers<void>();
-          const timer = setTimeout(resolve, SYNC_EVERY_MS);
-          signal.addEventListener("abort", () => {
-            clearTimeout(timer);
-            resolve();
-          }, { once: true });
-          await promise;
-        }
-      },
-    });
-  }
+  // Runs with the setting off too, so turning it off removes the glass from every Mac.
+  bb.background.service("glass-sync", {
+    async start(signal) {
+      while (!signal.aborted) {
+        await syncGlass(signal);
+        const { promise, resolve } = Promise.withResolvers<void>();
+        const timer = setTimeout(resolve, SYNC_EVERY_MS);
+        signal.addEventListener("abort", () => {
+          clearTimeout(timer);
+          resolve();
+        }, { once: true });
+        await promise;
+      }
+    },
+  });
 }

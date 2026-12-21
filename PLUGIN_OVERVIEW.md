@@ -4,7 +4,7 @@ The Tern theme gives bb near-black panels, a blue accent, hairline borders and G
 
 ## See-through glass on macOS
 
-Turn on "Install window glass on Macs" and open bb from the **bb Glass** launcher the plugin adds to `~/Applications`. The window becomes Tern's Clear glass, measured against Tern pixel for pixel:
+Turn on "Install window glass on Macs" and keep opening bb the way you do now. From bb's next start, the window is Tern's Clear glass, measured against Tern pixel for pixel:
 
 - Your desktop shows blurred through the sidebar and title bar, and more faintly through the reading panel.
 - Side panels and the terminal share the panel's glass instead of sitting on a black slab.
@@ -12,7 +12,7 @@ Turn on "Install window glass on Macs" and open bb from the **bb Glass** launche
 - The transcript fades out under the composer instead of piling up behind it.
 - The glass holds while a web page is open in bb's browser panel, without the window going black or leaving ghosts of earlier frames.
 
-Glass is optional and off by default. bb's own launch path is unchanged; the launcher briefly opens a local debugging port at startup and closes it.
+Glass is optional and off by default. bb itself is unchanged: a small background helper adds the glass each time bb starts, briefly opening a local debugging port and closing it again. Turning the setting off removes the helper.
 
 ## A sidebar that starts with your threads
 
