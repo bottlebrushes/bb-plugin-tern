@@ -3,9 +3,9 @@
 // mark the page with `data-tern-glass`, which app.css keys the glass surfaces
 // off. Kept as strings because the host bundle ships alone; blur.node, the
 // native half, ships as base64 (glass/native/blur-node.ts).
-// No backticks or ${} below: these are plain JS sources.
+// No backticks or ${} inside the JS sources below: they are plain JS.
 
-/** Required inside bb's Electron main process by inject.mjs. */
+/** Required inside bb's Electron main process by watch.mjs. */
 export const GLASS_CJS = String.raw`// Managed by the Tern bb plugin; rewritten on plugin updates.
 'use strict';
 
@@ -100,102 +100,137 @@ for (const win of BrowserWindow.getAllWindows()) {
 }
 `;
 
-/** Launches bb with a one-shot localhost inspector, loads glass.cjs, closes the inspector. */
-export const INJECT_MJS = String.raw`// Managed by the Tern bb plugin; rewritten on plugin updates.
-// Usage: node inject.mjs   (run by "bb Glass.app"; if bb is already running it is only focused)
-import { execFileSync, spawnSync } from 'node:child_process';
-import { readFileSync, rmSync, appendFileSync } from 'node:fs';
+/**
+ * Run by the LaunchAgent: waits for bb to start and loads glass.cjs into it
+ * before its first window opens, however bb was opened (Dock, Spotlight, an update relaunch).
+ */
+export const WATCH_MJS = String.raw`// Managed by the Tern bb plugin; rewritten on plugin updates.
+// Run by the LaunchAgent app.bb-plugin-tern.glass. bb takes its single-instance
+// lock (SingletonLock in its profile) from its main script, before any window
+// exists. On that, this script sends bb SIGUSR1, which opens Node's inspector on
+// 127.0.0.1:9229, loads glass.cjs, and closes the inspector again.
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, mkdirSync, readlinkSync, watch } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const glassModule = join(here, 'glass.cjs');
-const stderrPath = join(here, 'bb-stderr.log');
 const logPath = join(here, 'glass.log');
-const log = (msg) => appendFileSync(logPath, new Date().toISOString() + ' inject: ' + msg + '\n');
+const log = (msg) => appendFileSync(logPath, new Date().toISOString() + ' watch: ' + msg + '\n');
+const BB = '/Applications/bb.app/Contents/MacOS/bb';
+const profile = join(homedir(), 'Library', 'Application Support', 'bb');
+const lockPath = join(profile, 'SingletonLock');
+const INSPECTOR = 'http://127.0.0.1:9229/json/list';
 
-const running = spawnSync('/usr/bin/pgrep', ['-f', '^/Applications/bb\\.app/Contents/MacOS/bb( |$)']).status === 0;
-if (running) {
-  execFileSync('/usr/bin/open', ['-a', '/Applications/bb.app']);
-  process.exit(0);
-}
-
-rmSync(stderrPath, { force: true });
-execFileSync('/usr/bin/open', ['-a', '/Applications/bb.app', '--stderr', stderrPath, '--args', '--inspect=127.0.0.1:0']);
-
-let wsUrl = null;
-for (let i = 0; i < 200 && wsUrl === null; i++) {
-  await sleep(100);
+// The lock is a symlink to "<hostname>-<pid>".
+function lockedPid() {
   try {
-    wsUrl = readFileSync(stderrPath, 'utf8').match(/Debugger listening on (ws:\/\/\S+)/)?.[1] ?? null;
-  } catch {}
-}
-if (wsUrl === null) {
-  log('bb started but no inspector URL appeared; launched without glass');
-  process.exit(1);
+    return Number(readlinkSync(lockPath).split('-').pop());
+  } catch {
+    return null;
+  }
 }
 
-const ws = new WebSocket(wsUrl);
-const opened = Promise.withResolvers();
-ws.onopen = opened.resolve;
-ws.onerror = () => opened.reject(new Error('cannot connect to ' + wsUrl));
-await opened.promise;
-let nextId = 1;
-const pending = new Map();
-ws.onmessage = (event) => {
-  const msg = JSON.parse(event.data);
-  pending.get(msg.id)?.(msg);
-  pending.delete(msg.id);
-};
-function evaluate(expression) {
-  const id = nextId++;
-  const reply = Promise.withResolvers();
-  pending.set(id, reply.resolve);
-  ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true } }));
-  return reply.promise;
+function isBbMain(pid) {
+  try {
+    const command = execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).trim();
+    return command === BB || command.startsWith(BB + ' ');
+  } catch {
+    return false;
+  }
 }
 
-// Retry until bb's main module has loaded (process.mainModule set).
-let result = null;
-for (let i = 0; i < 100; i++) {
-  result = await evaluate(
-    'process.mainModule ? (process.mainModule.require(' + JSON.stringify(glassModule) + "), 'ok') : 'wait'",
-  );
-  if (result.result?.result?.value !== 'wait') break;
-  await sleep(100);
+async function inject(pid) {
+  process.kill(pid, 'SIGUSR1');
+  let wsUrl = null;
+  for (let i = 0; i < 100 && wsUrl === null; i++) {
+    try {
+      wsUrl = (await (await fetch(INSPECTOR)).json())[0]?.webSocketDebuggerUrl ?? null;
+    } catch {
+      await sleep(50);
+    }
+  }
+  if (wsUrl === null) throw new Error('no inspector on 127.0.0.1:9229');
+
+  const ws = new WebSocket(wsUrl);
+  const opened = Promise.withResolvers();
+  ws.onopen = opened.resolve;
+  ws.onerror = () => opened.reject(new Error('cannot connect to ' + wsUrl));
+  await opened.promise;
+  let nextId = 1;
+  const pending = new Map();
+  ws.onmessage = (event) => {
+    const msg = JSON.parse(event.data);
+    pending.get(msg.id)?.(msg);
+    pending.delete(msg.id);
+  };
+  const evaluate = (expression) => {
+    const id = nextId++;
+    const reply = Promise.withResolvers();
+    pending.set(id, reply.resolve);
+    ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true } }));
+    return reply.promise;
+  };
+  try {
+    const owner = (await evaluate('process.pid')).result?.result?.value;
+    if (owner !== pid) throw new Error('127.0.0.1:9229 belongs to pid ' + owner);
+    const result = await evaluate(
+      'process.mainModule.require(' + JSON.stringify(glassModule) + "), 'ok'",
+    );
+    const outcome = result.result?.result?.value ?? JSON.stringify(result.result?.exceptionDetails ?? result);
+    // Closing drops this session, so the reply may never arrive.
+    evaluate("process.mainModule.require('node:inspector').close()");
+    await sleep(300);
+    return outcome;
+  } finally {
+    ws.close();
+  }
 }
-const outcome = result?.result?.result?.value ?? JSON.stringify(result?.result?.exceptionDetails ?? result);
-log('glass.cjs -> ' + outcome);
-// Close the debug port; the reply may never arrive because closing drops this session.
-evaluate("process.mainModule.require('node:inspector').close()");
-await sleep(300);
-ws.close();
-rmSync(stderrPath, { force: true });
-process.exit(outcome === 'ok' ? 0 : 1);
+
+let handled = null;
+let busy = false;
+async function check() {
+  if (busy) return;
+  const pid = lockedPid();
+  if (pid === null || pid === handled || !isBbMain(pid)) return;
+  busy = true;
+  handled = pid;
+  try {
+    log('bb ' + pid + ': glass.cjs -> ' + (await inject(pid)));
+  } catch (err) {
+    log('bb ' + pid + ': ' + err.message);
+  }
+  busy = false;
+  check();
+}
+
+mkdirSync(profile, { recursive: true });
+watch(profile, (_event, name) => {
+  if (name === null || name === 'SingletonLock') check();
+});
+check();
 `;
 
-/** Contents/MacOS/launch of "bb Glass.app". */
-export const LAUNCH_SH = String.raw`#!/bin/sh
-# Managed by the Tern bb plugin. Starts bb with Tern's window glass; if bb is already running, focuses it.
-for node in /opt/homebrew/bin/node /usr/local/bin/node; do
-  [ -x "$node" ] && exec "$node" "$HOME/.config/bb-glass/inject.mjs"
-done
-exec /usr/bin/open -a /Applications/bb.app
-`;
+export const AGENT_LABEL = 'app.bb-plugin-tern.glass';
 
-export const LAUNCHER_PLIST = `<?xml version="1.0" encoding="UTF-8"?>
+const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+
+/** ~/Library/LaunchAgents/app.bb-plugin-tern.glass.plist: keeps watch.mjs running. */
+export function agentPlist(node: string, script: string, errorLog: string): string {
+  return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleName</key><string>bb Glass</string>
-  <key>CFBundleDisplayName</key><string>bb Glass</string>
-  <key>CFBundleIdentifier</key><string>app.bb-plugin-tern.glass</string>
-  <key>CFBundleExecutable</key><string>launch</string>
-  <key>CFBundleIconFile</key><string>icon</string>
-  <key>CFBundlePackageType</key><string>APPL</string>
-  <key>CFBundleVersion</key><string>1</string>
-  <key>LSUIElement</key><true/>
+  <key>Label</key><string>${AGENT_LABEL}</string>
+  <key>ProgramArguments</key>
+  <array><string>${xml(node)}</string><string>${xml(script)}</string></array>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>StandardErrorPath</key><string>${xml(errorLog)}</string>
 </dict>
 </plist>
 `;
+}
