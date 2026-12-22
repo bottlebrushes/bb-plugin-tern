@@ -1,11 +1,11 @@
-// Files the host entry writes to ~/.config/bb-glass on a Mac. They give the bb
+// The file the host entry writes to its data directory on a Mac. It gives the bb
 // desktop window Tern's glass (bb only makes windows transparent on Linux) and
-// mark the page with `data-tern-glass`, which app.css keys the glass surfaces
+// marks the page with `data-tern-glass`, which app.css keys the glass surfaces
 // off. Kept as strings because the host bundle ships alone; blur.node, the
 // native half, ships as base64 (glass/native/blur-node.ts).
-// No backticks or ${} inside the JS sources below: they are plain JS.
+// No backticks or ${} below: this is plain JS.
 
-/** Required inside bb's Electron main process by watch.mjs. */
+/** Required inside bb's Electron main process by the host entry, through bb's inspector. */
 export const GLASS_CJS = String.raw`// Managed by the Tern bb plugin; rewritten on plugin updates.
 'use strict';
 
@@ -99,138 +99,3 @@ for (const win of BrowserWindow.getAllWindows()) {
   if (isMainWindow(win)) glassify(win);
 }
 `;
-
-/**
- * Run by the LaunchAgent: waits for bb to start and loads glass.cjs into it
- * before its first window opens, however bb was opened (Dock, Spotlight, an update relaunch).
- */
-export const WATCH_MJS = String.raw`// Managed by the Tern bb plugin; rewritten on plugin updates.
-// Run by the LaunchAgent app.bb-plugin-tern.glass. bb takes its single-instance
-// lock (SingletonLock in its profile) from its main script, before any window
-// exists. On that, this script sends bb SIGUSR1, which opens Node's inspector on
-// 127.0.0.1:9229, loads glass.cjs, and closes the inspector again.
-import { execFileSync } from 'node:child_process';
-import { appendFileSync, mkdirSync, readlinkSync, watch } from 'node:fs';
-import { homedir } from 'node:os';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { setTimeout as sleep } from 'node:timers/promises';
-
-const here = dirname(fileURLToPath(import.meta.url));
-const glassModule = join(here, 'glass.cjs');
-const logPath = join(here, 'glass.log');
-const log = (msg) => appendFileSync(logPath, new Date().toISOString() + ' watch: ' + msg + '\n');
-const BB = '/Applications/bb.app/Contents/MacOS/bb';
-const profile = join(homedir(), 'Library', 'Application Support', 'bb');
-const lockPath = join(profile, 'SingletonLock');
-const INSPECTOR = 'http://127.0.0.1:9229/json/list';
-
-// The lock is a symlink to "<hostname>-<pid>".
-function lockedPid() {
-  try {
-    return Number(readlinkSync(lockPath).split('-').pop());
-  } catch {
-    return null;
-  }
-}
-
-function isBbMain(pid) {
-  try {
-    const command = execFileSync('/bin/ps', ['-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }).trim();
-    return command === BB || command.startsWith(BB + ' ');
-  } catch {
-    return false;
-  }
-}
-
-async function inject(pid) {
-  process.kill(pid, 'SIGUSR1');
-  let wsUrl = null;
-  for (let i = 0; i < 100 && wsUrl === null; i++) {
-    try {
-      wsUrl = (await (await fetch(INSPECTOR)).json())[0]?.webSocketDebuggerUrl ?? null;
-    } catch {
-      await sleep(50);
-    }
-  }
-  if (wsUrl === null) throw new Error('no inspector on 127.0.0.1:9229');
-
-  const ws = new WebSocket(wsUrl);
-  const opened = Promise.withResolvers();
-  ws.onopen = opened.resolve;
-  ws.onerror = () => opened.reject(new Error('cannot connect to ' + wsUrl));
-  await opened.promise;
-  let nextId = 1;
-  const pending = new Map();
-  ws.onmessage = (event) => {
-    const msg = JSON.parse(event.data);
-    pending.get(msg.id)?.(msg);
-    pending.delete(msg.id);
-  };
-  const evaluate = (expression) => {
-    const id = nextId++;
-    const reply = Promise.withResolvers();
-    pending.set(id, reply.resolve);
-    ws.send(JSON.stringify({ id, method: 'Runtime.evaluate', params: { expression, awaitPromise: true } }));
-    return reply.promise;
-  };
-  try {
-    const owner = (await evaluate('process.pid')).result?.result?.value;
-    if (owner !== pid) throw new Error('127.0.0.1:9229 belongs to pid ' + owner);
-    const result = await evaluate(
-      'process.mainModule.require(' + JSON.stringify(glassModule) + "), 'ok'",
-    );
-    const outcome = result.result?.result?.value ?? JSON.stringify(result.result?.exceptionDetails ?? result);
-    // Closing drops this session, so the reply may never arrive.
-    evaluate("process.mainModule.require('node:inspector').close()");
-    await sleep(300);
-    return outcome;
-  } finally {
-    ws.close();
-  }
-}
-
-let handled = null;
-let busy = false;
-async function check() {
-  if (busy) return;
-  const pid = lockedPid();
-  if (pid === null || pid === handled || !isBbMain(pid)) return;
-  busy = true;
-  handled = pid;
-  try {
-    log('bb ' + pid + ': glass.cjs -> ' + (await inject(pid)));
-  } catch (err) {
-    log('bb ' + pid + ': ' + err.message);
-  }
-  busy = false;
-  check();
-}
-
-mkdirSync(profile, { recursive: true });
-watch(profile, (_event, name) => {
-  if (name === null || name === 'SingletonLock') check();
-});
-check();
-`;
-
-export const AGENT_LABEL = 'app.bb-plugin-tern.glass';
-
-const xml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-
-/** ~/Library/LaunchAgents/app.bb-plugin-tern.glass.plist: keeps watch.mjs running. */
-export function agentPlist(node: string, script: string, errorLog: string): string {
-  return `<?xml version="1.0" encoding="UTF-8"?>
-<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-<plist version="1.0">
-<dict>
-  <key>Label</key><string>${AGENT_LABEL}</string>
-  <key>ProgramArguments</key>
-  <array><string>${xml(node)}</string><string>${xml(script)}</string></array>
-  <key>RunAtLoad</key><true/>
-  <key>KeepAlive</key><true/>
-  <key>StandardErrorPath</key><string>${xml(errorLog)}</string>
-</dict>
-</plist>
-`;
-}
