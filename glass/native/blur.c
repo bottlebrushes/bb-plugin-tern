@@ -4,6 +4,7 @@
 //
 //   makeClear(win.getNativeWindowHandle())          window stops being opaque, clear background
 //   setBlur(win.getNativeWindowHandle(), radius)    -> CGError (0 on success)
+//   crispCorners(win.getNativeWindowHandle(), on)   -> corner radius set (0: system default)
 //
 // Build: glass/native/build.sh (universal arm64 + x86_64, N-API; no Node headers at runtime).
 #include <node_api.h>
@@ -61,11 +62,50 @@ static napi_value set_blur(napi_env env, napi_callback_info info) {
   return result;
 }
 
+static BOOL responds(id target, SEL sel) {
+  return ((BOOL (*)(id, SEL, SEL))objc_msgSend)(target, sel_registerName("respondsToSelector:"), sel);
+}
+
+// On macOS 26 and later a see-through window left at the system corner radius
+// gets a smaller, feathered corner that shows a soft light band around the
+// curve. Setting the same radius on the window explicitly (AppKit's private
+// -[NSWindow _setCornerRadius:]) clips it with the window's own crisp corner
+// mask instead, the corner opaque windows and Tern's window have. Off (or a
+// radius of 0) returns the window to the system default.
+static napi_value crisp_corners(napi_env env, napi_callback_info info) {
+  size_t argc = 2;
+  napi_value args[2];
+  napi_get_cb_info(env, info, &argc, args, NULL, NULL);
+  id window = argc >= 2 ? window_of(env, args[0]) : NULL;
+  if (window == NULL) {
+    napi_throw_type_error(env, NULL, "crispCorners(handle, on): handle must be getNativeWindowHandle()");
+    return NULL;
+  }
+  bool on = false;
+  napi_get_value_bool(env, args[1], &on);
+  SEL get = sel_registerName("_cornerRadius");
+  SEL set = sel_registerName("_setCornerRadius:");
+  double radius = 0;
+  if (responds(window, get) && responds(window, set)) {
+    // Clear any explicit radius first so _cornerRadius answers the system's value.
+    ((void (*)(id, SEL, double))objc_msgSend)(window, set, 0);
+    if (on) {
+      radius = ((double (*)(id, SEL))objc_msgSend)(window, get);
+      if (radius > 0) ((void (*)(id, SEL, double))objc_msgSend)(window, set, radius);
+    }
+  }
+  napi_value result;
+  napi_create_double(env, radius, &result);
+  return result;
+}
+
 NAPI_MODULE_INIT() {
   napi_value fn;
   napi_create_function(env, "makeClear", NAPI_AUTO_LENGTH, make_clear, NULL, &fn);
   napi_set_named_property(env, exports, "makeClear", fn);
   napi_create_function(env, "setBlur", NAPI_AUTO_LENGTH, set_blur, NULL, &fn);
   napi_set_named_property(env, exports, "setBlur", fn);
+  napi_create_function(env, "crispCorners", NAPI_AUTO_LENGTH, crisp_corners, NULL, &fn);
+  napi_set_named_property(env, exports, "crispCorners", fn);
   return exports;
 }
