@@ -3,10 +3,10 @@
   "sdkVersion": "0.6.255",
   "artifactFormatVersion": 1,
   "pluginId": "tern",
-  "pluginVersion": "0.5.8",
+  "pluginVersion": "0.5.9",
   "builtWith": {
     "bbVersion": "0.52.0",
     "pluginSdkVersion": "0.6.255"
   },
-  "artifactDigest": "2e044807f945a42f619ccd7d2a01313e544aaa5513369278c95826b61dab1a23"
+  "artifactDigest": "e1c3ec36e803a1d4a9a68a7f06c0e694124074e165fea44201c3ae3855899070"
 }

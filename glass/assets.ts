@@ -69,6 +69,14 @@ function glassify(win) {
   native.makeClear(handle);
   const error = native.setBlur(handle, BLUR_RADIUS);
   if (error !== 0) log('blur on window ' + win.id + ' failed: CGError ' + error);
+  // A see-through window at the system corner radius gets a feathered corner
+  // with a light band around the curve (macOS 26 and later); the same radius
+  // set explicitly gives the crisp corner Tern's window has. Full screen goes
+  // back to the system default.
+  const corners = (on) => native.crispCorners(win.getNativeWindowHandle(), on);
+  if (!win.isFullScreen()) corners(true);
+  win.on('enter-full-screen', () => corners(false));
+  win.on('leave-full-screen', () => corners(true));
   // bb repaints the window background from the page's theme-color; keep it clear.
   win.setBackgroundColor = () => {};
   // Chromium drops a covered or hidden window's rendering and repaints it on

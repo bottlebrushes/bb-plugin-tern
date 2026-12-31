@@ -11,6 +11,7 @@ Install Tern and restart bb. The window is Tern's Clear glass, measured against 
 - Board cards, the composer, the cards above it, menus and popovers take matching translucent fills, so nothing reads as a darker box.
 - The transcript fades out under the composer instead of piling up behind it.
 - The glass holds while a web page is open in bb's browser panel, without the window going black or leaving ghosts of earlier frames.
+- The window's corners are crisp, like Tern's, without the soft light band macOS draws around see-through windows.
 
 Glass is on by default; turn off "Window glass on Macs" in Tern's settings to go back to bb's solid window. bb itself is unchanged: each time bb starts, Tern adds the glass from bb's background service on your Mac, briefly opening a local debugging port and closing it again.
 
